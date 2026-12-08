@@ -13,5 +13,7 @@ export const metadata: Metadata = {
 
 export default function CvPage() {
   const assets = getPublicAssets();
-  return <CvDocument hasCvPdf={assets.hasCvPdf} />;
+  return (
+    <CvDocument hasCvPdf={assets.hasCvPdf} avatarUrl={assets.avatarUrl} />
+  );
 }

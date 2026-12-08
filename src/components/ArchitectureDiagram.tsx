@@ -10,24 +10,24 @@ const ACCENT_STYLES: Record<
   { stroke: string; fill: string; badge: string }
 > = {
   indigo: {
-    stroke: "#6366f1",
-    fill: "rgba(99, 102, 241, 0.14)",
-    badge: "bg-indigo-500/15 text-indigo-400 border-indigo-500/30",
+    stroke: "var(--accent-sapphire)",
+    fill: "var(--accent-sapphire-soft)",
+    badge: "badge-sapphire",
   },
   cyan: {
-    stroke: "#22d3ee",
-    fill: "rgba(34, 211, 238, 0.13)",
-    badge: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+    stroke: "var(--accent-emerald)",
+    fill: "var(--accent-emerald-soft)",
+    badge: "badge-emerald",
   },
   emerald: {
-    stroke: "#10b981",
-    fill: "rgba(16, 185, 129, 0.13)",
-    badge: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    stroke: "var(--accent-emerald)",
+    fill: "var(--accent-emerald-soft)",
+    badge: "badge-emerald",
   },
   amber: {
-    stroke: "#f59e0b",
-    fill: "rgba(245, 158, 11, 0.13)",
-    badge: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+    stroke: "var(--accent-amber)",
+    fill: "var(--accent-amber-soft)",
+    badge: "badge-amber",
   },
 };
 
@@ -49,7 +49,7 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
   return (
     <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span className="font-mono text-xs font-medium tracking-wide text-[var(--text-secondary)]">
+        <span className="font-mono text-xs font-bold tracking-wide text-[var(--text-primary)]">
           {pick(spec.title)}
         </span>
         <span className="text-xs text-[var(--text-muted)]">
@@ -74,11 +74,10 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
               markerHeight="6"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent-sapphire)" />
             </marker>
           </defs>
 
-          {/* Directed Edges */}
           {spec.edges.map((edge) => {
             const source = nodeById.get(edge.from);
             const target = nodeById.get(edge.to);
@@ -99,8 +98,12 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
                 <path
                   d={d}
                   fill="none"
-                  stroke={isHighlighted ? "#22d3ee" : "rgba(161, 161, 170, 0.42)"}
-                  strokeWidth={isHighlighted ? 2.2 : 1.5}
+                  stroke={
+                    isHighlighted
+                      ? "var(--accent-emerald)"
+                      : "var(--border-strong)"
+                  }
+                  strokeWidth={isHighlighted ? 2.3 : 1.5}
                   strokeDasharray={isHighlighted ? undefined : "4 3"}
                   markerEnd="url(#arch-arrow)"
                 />
@@ -111,6 +114,7 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
                     textAnchor="middle"
                     fill="var(--text-muted)"
                     fontSize="10"
+                    fontWeight="600"
                     fontFamily="var(--font-mono)"
                   >
                     {edge.label}
@@ -120,7 +124,6 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
             );
           })}
 
-          {/* Interactive Clickable Nodes */}
           {spec.nodes.map((node) => {
             const isSelected = node.id === activeNode?.id;
             const palette = ACCENT_STYLES[node.accent];
@@ -150,7 +153,7 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
                     rx={14}
                     fill="none"
                     stroke={palette.stroke}
-                    strokeOpacity={0.45}
+                    strokeOpacity={0.5}
                     strokeWidth={2}
                   />
                 ) : null}
@@ -199,7 +202,7 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
                   y={node.y + 67}
                   fill={palette.stroke}
                   fontSize="10"
-                  fontWeight="600"
+                  fontWeight="700"
                   fontFamily="var(--font-mono)"
                 >
                   {node.metric}
@@ -210,7 +213,6 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
         </svg>
       </div>
 
-      {/* Live Node Inspector Panel */}
       {activeNode ? (
         <div
           aria-live="polite"
@@ -218,8 +220,11 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
         >
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2">
-              <Cpu className="h-4 w-4 text-cyan-400" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--text-primary)]">
+              <Cpu
+                className="h-4 w-4 text-accent-emerald"
+                aria-hidden="true"
+              />
+              <span className="text-sm font-bold text-[var(--text-primary)]">
                 {activeNode.label}
               </span>
               <span className="text-xs text-[var(--text-muted)]">
@@ -231,7 +236,7 @@ export function ArchitectureDiagram({ spec }: { spec: ArchitectureSpec }) {
             </p>
           </div>
           <span
-            className={`shrink-0 self-start rounded-md border px-2.5 py-1 font-mono text-xs font-medium sm:self-center ${
+            className={`shrink-0 self-start rounded-md px-2.5 py-1 font-mono text-xs font-bold sm:self-center ${
               ACCENT_STYLES[activeNode.accent].badge
             }`}
           >

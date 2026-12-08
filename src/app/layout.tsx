@@ -69,9 +69,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
+  colorScheme: "dark light",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#09090B" },
-    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A0D12" },
+    { media: "(prefers-color-scheme: light)", color: "#F4F3EE" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -82,6 +83,7 @@ const personJsonLd = {
   "@type": "Person",
   name: PROFILE.fullName,
   url: siteUrl,
+  image: `${siteUrl}/images/avatar.jpeg`,
   email: PROFILE.primaryEmail,
   telephone: PROFILE.phone,
   jobTitle: "Middle Software Engineer · Data Analyst & AI/ML Specialist",

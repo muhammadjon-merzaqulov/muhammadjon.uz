@@ -167,51 +167,51 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
   const commands = useMemo<CommandItem[]>(() => {
     const navItems: CommandItem[] = [
       {
-        id: "nav-about",
+        id: "nav-overview",
         group: "navigate",
         label: t.nav.about,
-        keywords: "about bio clock tashkent",
-        icon: <Navigation className="h-4 w-4 text-cyan-400" />,
-        onSelect: () => jumpToSection("about"),
-      },
-      {
-        id: "nav-timeline",
-        group: "navigate",
-        label: t.nav.timeline,
-        keywords: "experience education work muctr saivo profi pdp nazarbayev",
-        icon: <Navigation className="h-4 w-4 text-cyan-400" />,
-        onSelect: () => jumpToSection("timeline"),
+        keywords: "overview about bio clock tashkent portrait",
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
+        onSelect: () => jumpToSection("overview"),
       },
       {
         id: "nav-projects",
         group: "navigate",
         label: t.nav.projects,
         keywords: "projects case studies ml labs power bi",
-        icon: <Navigation className="h-4 w-4 text-cyan-400" />,
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => jumpToSection("projects"),
       },
       {
-        id: "nav-github",
+        id: "nav-experience",
         group: "navigate",
-        label: t.nav.github,
-        keywords: "github commits stars repos",
-        icon: <Navigation className="h-4 w-4 text-cyan-400" />,
-        onSelect: () => jumpToSection("github"),
+        label: t.timeline.filterWork,
+        keywords: "experience work muctr saivo profi",
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
+        onSelect: () => jumpToSection("experience"),
       },
       {
-        id: "nav-skills",
+        id: "nav-education",
         group: "navigate",
-        label: t.nav.skills,
-        keywords: "skills stack certifications hackerrank btec",
-        icon: <Navigation className="h-4 w-4 text-cyan-400" />,
-        onSelect: () => jumpToSection("skills"),
+        label: t.timeline.filterEducation,
+        keywords: "education pdp nazarbayev mohirdev certifications hackerrank btec",
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
+        onSelect: () => jumpToSection("education"),
+      },
+      {
+        id: "nav-stack",
+        group: "navigate",
+        label: `${t.nav.skills} & ${t.nav.github}`,
+        keywords: "skills stack github commits stars repos",
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
+        onSelect: () => jumpToSection("stack"),
       },
       {
         id: "nav-contact",
         group: "navigate",
         label: t.nav.contact,
         keywords: "contact email telegram phone message",
-        icon: <Navigation className="h-4 w-4 text-cyan-400" />,
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => jumpToSection("contact"),
       },
     ];
@@ -221,7 +221,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
       group: "projects",
       label: pick(proj.title),
       keywords: `${proj.techStack.join(" ")} ${proj.slug}`,
-      icon: <Layers className="h-4 w-4 text-indigo-400" />,
+      icon: <Layers className="h-4 w-4 text-accent-sapphire" />,
       onSelect: () => {
         closeDialog();
         if (onOpenProject) {
@@ -238,7 +238,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.openCv,
         keywords: "cv resume pdf print a4",
-        icon: <FileText className="h-4 w-4 text-emerald-400" />,
+        icon: <FileText className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => {
           closeDialog();
           router.push("/cv");
@@ -249,7 +249,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.openMlLab,
         keywords: "lab demo ai ml sandbox simulator",
-        icon: <FlaskConical className="h-4 w-4 text-cyan-400" />,
+        icon: <FlaskConical className="h-4 w-4 text-accent-sapphire" />,
         onSelect: () => {
           closeDialog();
           router.push("/lab");
@@ -260,7 +260,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.copyPrimaryEmail,
         keywords: "copy email mail@muhammadjon.uz",
-        icon: <Copy className="h-4 w-4 text-amber-400" />,
+        icon: <Copy className="h-4 w-4 text-accent-amber" />,
         onSelect: () => copyWithToast(PROFILE.primaryEmail),
       },
       {
@@ -268,7 +268,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.copyPhone,
         keywords: "copy phone +998 77 047 77 18",
-        icon: <Copy className="h-4 w-4 text-amber-400" />,
+        icon: <Copy className="h-4 w-4 text-accent-amber" />,
         onSelect: () => copyWithToast(PROFILE.phone),
       },
       {
@@ -276,7 +276,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.switchTheme,
         keywords: "theme dark light mode",
-        icon: <SunMoon className="h-4 w-4 text-indigo-400" />,
+        icon: <SunMoon className="h-4 w-4 text-accent-sapphire" />,
         onSelect: () => {
           setTheme(resolvedTheme === "dark" ? "light" : "dark");
           closeDialog();
@@ -287,7 +287,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.switchLangEn,
         keywords: "language english en",
-        icon: <Globe className="h-4 w-4 text-cyan-400" />,
+        icon: <Globe className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => {
           setLocale("en");
           closeDialog();
@@ -298,7 +298,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.switchLangUz,
         keywords: "language uzbek uzbekcha uz",
-        icon: <Globe className="h-4 w-4 text-cyan-400" />,
+        icon: <Globe className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => {
           setLocale("uz");
           closeDialog();
@@ -309,7 +309,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         group: "actions",
         label: t.commandPalette.switchLangRu,
         keywords: "language russian ru русский",
-        icon: <Globe className="h-4 w-4 text-cyan-400" />,
+        icon: <Globe className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => {
           setLocale("ru");
           closeDialog();
@@ -396,7 +396,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         <form method="dialog">
           <button
             type="submit"
-            className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
+            className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-muted)]"
           >
             ESC
           </button>
@@ -404,7 +404,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
       </div>
 
       {toast ? (
-        <div className="bg-emerald-500/15 px-4 py-2 font-mono text-xs text-emerald-400">
+        <div className="badge-emerald px-4 py-2 font-mono text-xs font-semibold">
           {t.contact.copiedAction} {toast}
         </div>
       ) : null}
@@ -420,7 +420,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
             if (items.length === 0) return null;
             return (
               <div key={grp.key} className="mb-2">
-                <div className="px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                <div className="px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   {grp.title}
                 </div>
                 <ul className="space-y-0.5">
@@ -435,7 +435,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
                           onClick={item.onSelect}
                           className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${
                             isActive
-                              ? "bg-indigo-500/15 text-[var(--text-primary)]"
+                              ? "badge-sapphire font-semibold"
                               : "text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                           }`}
                         >
@@ -445,9 +445,7 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
                           </span>
                           <ArrowRight
                             className={`h-3.5 w-3.5 shrink-0 transition ${
-                              isActive
-                                ? "translate-x-0.5 text-cyan-400"
-                                : "opacity-0"
+                              isActive ? "translate-x-0.5 opacity-100" : "opacity-0"
                             }`}
                           />
                         </button>

@@ -48,7 +48,6 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
 
     dialog.addEventListener("close", handleClose);
 
-    // Modern Web Guidance Safari fallback where HTMLDialogElement.prototype.closedBy is absent
     const supportsClosedBy =
       typeof HTMLDialogElement !== "undefined" &&
       "closedBy" in HTMLDialogElement.prototype;
@@ -97,11 +96,10 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
     >
       {project ? (
         <div className="flex flex-col gap-6 p-5 sm:p-7">
-          {/* Header */}
           <div className="flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-xs text-indigo-400">
+                <span className="badge-sapphire rounded-full px-2.5 py-0.5 font-mono text-xs font-semibold">
                   {pick(project.badge)}
                 </span>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
@@ -110,7 +108,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
               </div>
               <h1
                 id={titleId}
-                className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl"
+                className="text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-2xl"
               >
                 {pick(project.title)}
               </h1>
@@ -131,14 +129,13 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
             </form>
           </div>
 
-          {/* Impact Metrics Strip */}
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {project.impactMetrics.map((m) => (
               <div
                 key={m.value}
                 className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3"
               >
-                <div className="font-mono text-base font-bold text-gradient-accent sm:text-lg">
+                <div className="font-mono text-base font-extrabold text-gradient-accent sm:text-lg">
                   {m.value}
                 </div>
                 <div className="mt-0.5 text-xs text-[var(--text-muted)]">
@@ -148,18 +145,16 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
             ))}
           </div>
 
-          {/* Interactive SVG Architecture */}
           <div className="space-y-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {t.projects.modalArchitecture}
             </h2>
             <ArchitectureDiagram spec={project.architecture} />
           </div>
 
-          {/* Problem & Solution */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
-              <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-amber-400">
+              <h2 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-accent-amber">
                 {t.projects.modalProblem}
               </h2>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -167,7 +162,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
               </p>
             </div>
             <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
-              <h2 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-cyan-400">
+              <h2 className="mb-1.5 text-xs font-bold uppercase tracking-wider text-accent-emerald">
                 {t.projects.modalSolution}
               </h2>
               <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
@@ -176,9 +171,8 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
             </div>
           </div>
 
-          {/* Verified Highlights */}
           <div className="space-y-2.5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
               {t.projects.modalHighlights}
             </h2>
             <ul className="space-y-2">
@@ -188,7 +182,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]"
                 >
                   <CheckCircle2
-                    className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400"
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent-emerald"
                     aria-hidden="true"
                   />
                   <span>{item}</span>
@@ -197,13 +191,12 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
             </ul>
           </div>
 
-          {/* Tech Stack + External Links Footer */}
           <div className="flex flex-col justify-between gap-4 border-t border-[var(--border-subtle)] pt-4 sm:flex-row sm:items-center">
             <div className="flex flex-wrap gap-1.5">
               {project.techStack.map((tech) => (
                 <span
                   key={tech}
-                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-xs text-[var(--text-secondary)]"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1 font-mono text-xs font-medium text-[var(--text-secondary)]"
                 >
                   {tech}
                 </span>
@@ -214,13 +207,15 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
               {project.links.live ? (
                 <a
                   href={project.links.live}
-                  target={project.links.live.startsWith("http") ? "_blank" : undefined}
+                  target={
+                    project.links.live.startsWith("http") ? "_blank" : undefined
+                  }
                   rel={
                     project.links.live.startsWith("http")
                       ? "noopener noreferrer"
                       : undefined
                   }
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-accent px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:opacity-95"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:opacity-95"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.projects.liveSite}
@@ -232,7 +227,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   href={project.links.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-indigo-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
                 >
                   <Github className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.projects.sourceCode}
@@ -244,7 +239,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   href={project.links.secondaryGithub}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-cyan-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-sapphire)]"
                 >
                   <Github className="h-3.5 w-3.5" aria-hidden="true" />
                   {project.links.secondaryGithubLabel ?? "SQL EDA"}
@@ -256,7 +251,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   href={project.links.report}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-cyan-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-emerald)]"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   PDF Report
@@ -268,7 +263,7 @@ export function CaseStudyModal({ project, onClose }: CaseStudyModalProps) {
                   href={project.links.videoDemo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-cyan-400"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-amber)]"
                 >
                   <PlayCircle className="h-3.5 w-3.5" aria-hidden="true" />
                   Video Demo
