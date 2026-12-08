@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { PROFILE } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ExternalLink, Github, Linkedin, Mail, Send } from "lucide-react";
 
 export function Footer() {
@@ -11,14 +12,12 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="no-print mt-20 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]/60">
+    <footer className="no-print mt-16 border-t border-[var(--border-subtle)] bg-[var(--bg-card)]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gradient-accent font-mono text-xs font-bold text-white">
-              MM
-            </span>
-            <span className="text-sm font-bold text-[var(--text-primary)]">
+          <div className="flex items-center gap-2.5">
+            <BrandLogo size={19} />
+            <span className="text-sm font-extrabold text-[var(--text-primary)]">
               {PROFILE.fullName}
             </span>
           </div>
@@ -31,21 +30,21 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-secondary)]">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium text-[var(--text-secondary)]">
           <a
             href={`mailto:${PROFILE.primaryEmail}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-indigo-400"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-[var(--accent-sapphire)]"
           >
-            <Mail className="h-3.5 w-3.5 text-indigo-400" />
+            <Mail className="h-3.5 w-3.5 text-accent-sapphire" />
             {PROFILE.primaryEmail}
           </a>
           <a
             href={PROFILE.telegramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-cyan-400"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-[var(--accent-emerald)]"
           >
-            <Send className="h-3.5 w-3.5 text-cyan-400" />
+            <Send className="h-3.5 w-3.5 text-accent-emerald" />
             {PROFILE.telegramHandle}
           </a>
           <a
@@ -65,21 +64,21 @@ export function Footer() {
             aria-label="LinkedIn"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-[var(--border-strong)]"
           >
-            <Linkedin className="h-3.5 w-3.5 text-indigo-400" />
+            <Linkedin className="h-3.5 w-3.5 text-accent-sapphire" />
             LinkedIn
           </a>
           <a
             href={PROFILE.powerBiUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-amber-400"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 transition hover:border-[var(--accent-amber)]"
           >
             Power BI
-            <ExternalLink className="h-3 w-3 text-amber-400" />
+            <ExternalLink className="h-3 w-3 text-accent-amber" />
           </a>
           <Link
             href="/lab"
-            className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 font-mono text-cyan-400 transition hover:bg-cyan-500/20"
+            className="badge-emerald inline-flex items-center gap-1 rounded-lg px-3 py-1.5 font-mono font-semibold transition hover:opacity-90"
           >
             demo.muhammadjon.uz
           </Link>

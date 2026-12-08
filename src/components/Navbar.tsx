@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useLanguage } from "@/context/LanguageContext";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import type { Locale } from "@/types/portfolio";
 import {
   Command,
@@ -16,11 +17,11 @@ import {
 } from "lucide-react";
 
 const SECTION_IDS = [
-  "about",
-  "timeline",
+  "overview",
   "projects",
-  "github",
-  "skills",
+  "experience",
+  "education",
+  "stack",
   "contact",
 ] as const;
 
@@ -34,7 +35,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
   const { locale, setLocale, t } = useLanguage();
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
-  const [activeSection, setActiveSection] = useState<string>("about");
+  const [activeSection, setActiveSection] = useState<string>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
         }
       },
       {
-        rootMargin: "-22% 0px -62% 0px",
+        rootMargin: "-20% 0px -60% 0px",
         threshold: [0.1, 0.3, 0.6],
       }
     );
@@ -69,11 +70,11 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
   }, [isSubpage]);
 
   const navLinks = [
-    { id: "about", label: t.nav.about },
-    { id: "timeline", label: t.nav.timeline },
+    { id: "overview", label: t.nav.about },
     { id: "projects", label: t.nav.projects },
-    { id: "github", label: t.nav.github },
-    { id: "skills", label: t.nav.skills },
+    { id: "experience", label: t.timeline.filterWork },
+    { id: "education", label: t.timeline.filterEducation },
+    { id: "stack", label: t.nav.skills },
     { id: "contact", label: t.nav.contact },
   ];
 
@@ -85,22 +86,20 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
     <header className="no-print sticky top-3 z-40 mx-auto w-full max-w-6xl px-4">
       <nav
         aria-label="Primary Navigation"
-        className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-2.5 shadow-lg backdrop-blur-md"
+        className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-glass)] px-3.5 py-2.5 shadow-md backdrop-blur-md"
       >
-        {/* Brand Monogram */}
+        {/* Official Geometric Brand Logo */}
         <Link
           href="/"
-          className="group flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition"
+          className="group flex items-center gap-2.5 rounded-xl px-1 py-0.5 transition"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-accent font-mono text-xs font-bold tracking-tighter text-white shadow-sm">
-            MM
-          </span>
-          <span className="hidden text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:inline">
-            muhammadjon<span className="text-cyan-400">.uz</span>
+          <BrandLogo size={21} />
+          <span className="hidden text-sm font-bold tracking-tight text-[var(--text-primary)] sm:inline">
+            muhammadjon<span className="text-accent-emerald">.uz</span>
           </span>
         </Link>
 
-        {/* Desktop Scroll-Spy Links */}
+        {/* Desktop 6-Stage Scroll-Spy Links */}
         <div className="hidden items-center gap-0.5 lg:flex">
           {navLinks.map((item) => {
             const isActive = !isSubpage && activeSection === item.id;
@@ -110,9 +109,9 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
                 key={item.id}
                 href={href}
                 aria-current={isActive ? "location" : undefined}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition ${
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                   isActive
-                    ? "bg-indigo-500/15 text-[var(--text-primary)]"
+                    ? "badge-emerald"
                     : "text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -126,7 +125,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
         <div className="flex items-center gap-1.5">
           <Link
             href="/lab"
-            className="hidden items-center gap-1 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 font-mono text-xs font-medium text-cyan-400 transition hover:bg-cyan-500/20 md:inline-flex"
+            className="badge-emerald hidden items-center gap-1 rounded-lg px-2.5 py-1.5 font-mono text-xs font-semibold transition hover:opacity-90 md:inline-flex"
           >
             <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
             {t.nav.lab}
@@ -134,9 +133,9 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
 
           <Link
             href="/cv"
-            className="hidden items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] sm:inline-flex"
+            className="hidden items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] sm:inline-flex"
           >
-            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+            <FileText className="h-3.5 w-3.5 text-accent-sapphire" aria-hidden="true" />
             {t.nav.cv}
           </Link>
 
@@ -165,7 +164,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
                   type="button"
                   onClick={() => setLocale(loc.code)}
                   aria-pressed={selected}
-                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-semibold transition ${
+                  className={`rounded-md px-2 py-1 font-mono text-[11px] font-bold transition ${
                     selected
                       ? "bg-gradient-accent text-white shadow-xs"
                       : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -184,7 +183,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
               setTheme(resolvedTheme === "dark" ? "light" : "dark")
             }
             aria-label={t.nav.themeToggle}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
             {mounted && resolvedTheme === "light" ? (
               <Moon className="h-4 w-4" aria-hidden="true" />
@@ -199,7 +198,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-expanded={mobileOpen}
             aria-label="Toggle Menu"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] lg:hidden"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-4 w-4" aria-hidden="true" />
@@ -221,7 +220,7 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
                   key={item.id}
                   href={href}
                   onClick={() => setMobileOpen(false)}
-                  className="rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+                  className="rounded-lg px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
                 >
                   {item.label}
                 </a>
@@ -230,15 +229,15 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
             <Link
               href="/cv"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-1.5 rounded-lg bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs font-semibold text-[var(--text-primary)]"
+              className="flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs font-bold text-[var(--text-primary)]"
             >
-              <FileText className="h-3.5 w-3.5 text-indigo-400" />
+              <FileText className="h-3.5 w-3.5 text-accent-sapphire" />
               {t.nav.cv}
             </Link>
             <Link
               href="/lab"
               onClick={() => setMobileOpen(false)}
-              className="flex items-center gap-1.5 rounded-lg bg-cyan-500/10 px-3 py-2 font-mono text-xs font-semibold text-cyan-400"
+              className="badge-emerald flex items-center gap-1.5 rounded-lg px-3 py-2 font-mono text-xs font-bold"
             >
               <FlaskConical className="h-3.5 w-3.5" />
               {t.nav.lab}

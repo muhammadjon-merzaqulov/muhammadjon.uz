@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import {
   ARCHIVE_REPOS,
   FEATURED_PROJECTS,
@@ -9,26 +9,36 @@ import {
 import type { ProjectCaseStudy, ProjectCategory } from "@/types/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import { ProjectPreviewArtwork } from "@/components/ProjectPreviewArtwork";
 import {
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   Code2,
   Cpu,
   ExternalLink,
   FileSpreadsheet,
   FolderGit2,
   Github,
+  Search,
   Star,
 } from "lucide-react";
 
 type FilterTab = "all" | ProjectCategory;
 
-export function ProjectsSection({
-  onSelectProject,
-}: {
+interface ProjectsSectionProps {
+  projectImages: Record<string, string>;
   onSelectProject: (project: ProjectCaseStudy) => void;
-}) {
-  const { t, pick } = useLanguage();
+}
+
+export function ProjectsSection({
+  projectImages,
+  onSelectProject,
+}: ProjectsSectionProps) {
+  const { t, pick, locale } = useLanguage();
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
+  const [labQuery, setLabQuery] = useState("");
+  const [archiveExpanded, setArchiveExpanded] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const tabs: { id: FilterTab; label: string }[] = [
@@ -64,115 +74,156 @@ export function ProjectsSection({
     activeTab === "all" ? true : project.categories.includes(activeTab)
   );
 
-  const showMlLabsGrid =
+  const filteredLabs = useMemo(() => {
+    const q = labQuery.trim().toLowerCase();
+    if (!q) return ML_LAB_MODULES;
+    return ML_LAB_MODULES.filter(
+      (lab) =>
+        pick(lab.title).toLowerCase().includes(q) ||
+        pick(lab.domain).toLowerCase().includes(q) ||
+        lab.bestMetric.toLowerCase().includes(q) ||
+        lab.algorithms.some((a) => a.toLowerCase().includes(q))
+    );
+  }, [labQuery, pick]);
+
+  const showMlLabs =
     activeTab === "all" || activeTab === "ml-labs" || activeTab === "ai-ml";
-  const showArchive = activeTab === "all" || activeTab === "production" || activeTab === "data-bi";
+  const showArchive =
+    activeTab === "all" ||
+    activeTab === "production" ||
+    activeTab === "data-bi";
+
+  const archiveToggleLabel =
+    locale === "uz"
+      ? archiveExpanded
+        ? "Qo'shimcha repozitoriylarni yig'ish"
+        : `Barcha ${ARCHIVE_REPOS.length} ta qo'shimcha Open-Source reponi ko'rsatish`
+      : locale === "ru"
+        ? archiveExpanded
+          ? "Свернуть дополнительные репозитории"
+          : `Показать ещё ${ARCHIVE_REPOS.length} Open-Source репозиториев`
+        : archiveExpanded
+          ? "Collapse Additional Repositories"
+          : `Show All ${ARCHIVE_REPOS.length} Additional Open-Source Repositories`;
+
+  const searchLabsPlaceholder =
+    locale === "uz"
+      ? "Model, soha yoki algoritm bo'yicha filtrlash..."
+      : locale === "ru"
+        ? "Фильтр по модели, домену или алгоритму..."
+        : "Filter 11 labs by model, domain, or algorithm...";
 
   return (
     <section
       id="projects"
       className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14"
     >
-      <div className="mb-8 space-y-2">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-cyan-400">
-          {t.projects.eyebrow}
-        </p>
-        <h2 className="max-w-3xl text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-          {t.projects.title}
-        </h2>
-        <p className="max-w-3xl text-sm text-[var(--text-muted)]">
-          {t.projects.subtitle}
-        </p>
-      </div>
+      <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="space-y-2">
+          <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent-emerald">
+            02 · {t.projects.eyebrow.replace(/^03 · /, "")}
+          </p>
+          <h2 className="max-w-3xl text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+            {t.projects.title}
+          </h2>
+          <p className="max-w-3xl text-sm text-[var(--text-muted)]">
+            {t.projects.subtitle}
+          </p>
+        </div>
 
-      {/* Accessible role="tablist" Filter Bar */}
-      <div
-        role="tablist"
-        aria-label="Project Categories"
-        className="mb-8 flex flex-wrap gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5"
-      >
-        {tabs.map((tab, idx) => {
-          const selected = activeTab === tab.id;
-          return (
-            <button
-              key={tab.id}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              role="tab"
-              type="button"
-              id={`proj-tab-${tab.id}`}
-              aria-selected={selected}
-              aria-controls="projects-tabpanel"
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setActiveTab(tab.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition sm:text-sm ${
-                selected
-                  ? "bg-gradient-accent text-white shadow-sm"
-                  : "text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              {tab.label}
-            </button>
-          );
-        })}
+        {/* Accessible role="tablist" Filter Bar */}
+        <div
+          role="tablist"
+          aria-label="Project Categories"
+          className="flex flex-wrap gap-1 self-start rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-1.5 shadow-xs"
+        >
+          {tabs.map((tab, idx) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                role="tab"
+                type="button"
+                id={`proj-tab-${tab.id}`}
+                aria-selected={selected}
+                aria-controls="projects-tabpanel"
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActiveTab(tab.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  selected
+                    ? "bg-gradient-accent text-white shadow-xs"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div
         id="projects-tabpanel"
         role="tabpanel"
         aria-labelledby={`proj-tab-${activeTab}`}
-        className="space-y-14"
+        className="space-y-12"
       >
-        {/* TIER 1: Flagship Bento Grid with Native <dialog> Case Studies */}
+        {/* TIER 1: Visual-Previewed Flagship Bento Case Studies */}
         {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredProjects.map((proj) => {
-              const colSpan =
-                proj.featuredSpan === "wide"
-                  ? "md:col-span-2 lg:col-span-3"
-                  : "md:col-span-1 lg:col-span-3";
-
+              const isWide =
+                proj.featuredSpan === "wide" && filteredProjects.length > 2;
               return (
                 <SpotlightCard
                   key={proj.id}
                   as="article"
-                  className={`flex flex-col justify-between p-6 ${colSpan}`}
+                  className={`group flex flex-col justify-between p-5 ${
+                    isWide ? "md:col-span-2 lg:col-span-2" : "col-span-1"
+                  }`}
                 >
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] font-medium text-indigo-400">
-                        {pick(proj.badge)}
-                      </span>
-                      <span className="font-mono text-xs text-[var(--text-muted)]">
-                        {proj.period}
-                      </span>
+                  <div className="space-y-4">
+                    {/* Custom UI/Telemetry Visual Mockup OR Uploaded Screenshot */}
+                    <ProjectPreviewArtwork
+                      projectId={proj.id}
+                      title={pick(proj.title)}
+                      imageUrl={projectImages[proj.id]}
+                    />
+
+                    <div className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="badge-sapphire rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
+                          {pick(proj.badge)}
+                        </span>
+                        <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                          {proj.period}
+                        </span>
+                      </div>
+
+                      <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
+                        {pick(proj.title)}
+                      </h3>
+
+                      <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                        {pick(proj.summary)}
+                      </p>
                     </div>
 
-                    <h3 className="text-lg font-bold leading-snug text-[var(--text-primary)] sm:text-xl">
-                      {pick(proj.title)}
-                    </h3>
-
-                    <p className="text-xs font-medium text-cyan-400">
-                      {pick(proj.subtitle)}
-                    </p>
-
-                    <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {pick(proj.summary)}
-                    </p>
-
-                    {/* Mini Metrics Strip */}
-                    <div className="grid grid-cols-3 gap-2 pt-2">
+                    {/* Quantified Impact Strip */}
+                    <div className="grid grid-cols-3 gap-2">
                       {proj.impactMetrics.slice(0, 3).map((metric) => (
                         <div
                           key={metric.value}
-                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2"
+                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5"
                         >
-                          <div className="truncate font-mono text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                          <div className="truncate font-mono text-xs font-extrabold text-[var(--text-primary)]">
                             {metric.value}
                           </div>
-                          <div className="truncate text-[11px] text-[var(--text-muted)]">
+                          <div className="truncate text-[10.5px] text-[var(--text-muted)]">
                             {pick(metric.label)}
                           </div>
                         </div>
@@ -181,12 +232,12 @@ export function ProjectsSection({
                   </div>
 
                   {/* Tech Stack & Action Buttons */}
-                  <div className="mt-5 space-y-4 border-t border-[var(--border-subtle)] pt-4">
+                  <div className="mt-4 space-y-3.5 border-t border-[var(--border-subtle)] pt-3.5">
                     <div className="flex flex-wrap gap-1.5">
-                      {proj.techStack.slice(0, 6).map((tech) => (
+                      {proj.techStack.slice(0, 5).map((tech) => (
                         <span
                           key={tech}
-                          className="rounded-md bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]"
+                          className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--text-secondary)]"
                         >
                           {tech}
                         </span>
@@ -216,9 +267,9 @@ export function ProjectsSection({
                               ? "noopener noreferrer"
                               : undefined
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-cyan-400"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-emerald)]"
                         >
-                          <ExternalLink className="h-3.5 w-3.5 text-cyan-400" />
+                          <ExternalLink className="h-3.5 w-3.5 text-accent-emerald" />
                           {t.projects.liveSite}
                         </a>
                       ) : null}
@@ -228,7 +279,7 @@ export function ProjectsSection({
                           href={proj.links.github}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-indigo-400"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--accent-sapphire)]"
                         >
                           <Github className="h-3.5 w-3.5" />
                           GitHub
@@ -242,131 +293,226 @@ export function ProjectsSection({
           </div>
         ) : null}
 
-        {/* TIER 2: 11 Reproducible ML & Data Cleaning Lab Modules */}
-        {showMlLabsGrid ? (
-          <div className="space-y-5">
-            <div className="flex flex-col justify-between gap-3 border-b border-[var(--border-subtle)] pb-4 sm:flex-row sm:items-end">
+        {/* TIER 2: Quantitative ML & Data Cleaning Benchmark Leaderboard (11 REPORT.md Modules) */}
+        {showMlLabs ? (
+          <SpotlightCard className="overflow-hidden p-5 sm:p-6">
+            <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-4 lg:flex-row lg:items-center">
               <div>
-                <h3 className="text-lg font-bold text-[var(--text-primary)] sm:text-xl">
-                  {t.projects.mlLabsHeader}
-                </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-lg font-extrabold text-[var(--text-primary)] sm:text-xl">
+                    {t.projects.mlLabsHeader}
+                  </h3>
+                  <span className="badge-emerald rounded-full px-2.5 py-0.5 font-mono text-[11px] font-bold">
+                    11 REPORT.md Studies
+                  </span>
+                </div>
                 <p className="mt-1 text-xs text-[var(--text-muted)] sm:text-sm">
                   {t.projects.mlLabsSub}
                 </p>
               </div>
-              <a
-                href="https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 font-mono text-xs font-semibold text-cyan-400 transition hover:bg-cyan-500/20"
-              >
-                <Github className="h-3.5 w-3.5" />
-                ml-data-analytics-projects
-              </a>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="relative min-w-[230px] flex-1 sm:flex-initial">
+                  <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+                  <input
+                    type="search"
+                    value={labQuery}
+                    onChange={(e) => setLabQuery(e.target.value)}
+                    placeholder={searchLabsPlaceholder}
+                    aria-label={searchLabsPlaceholder}
+                    className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] py-1.5 pr-3 pl-8 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sapphire)] focus:outline-none"
+                  />
+                </div>
+                <a
+                  href="https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="badge-sapphire inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 font-mono text-xs font-semibold transition hover:opacity-90"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  Repo
+                </a>
+              </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-              {ML_LAB_MODULES.map((lab) => (
-                <SpotlightCard
-                  key={lab.id}
-                  as="article"
-                  className="flex flex-col justify-between p-5"
-                >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] font-medium text-cyan-400">
-                        {pick(lab.domain)}
-                      </span>
-                      <span className="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-400">
-                        {lab.bestMetric}
-                      </span>
-                    </div>
-
-                    <h4 className="text-base font-bold text-[var(--text-primary)]">
-                      {pick(lab.title)}
-                    </h4>
-
-                    <p className="font-mono text-[11px] text-indigo-400">
-                      {lab.secondaryMetric}
-                    </p>
-
-                    <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                      {pick(lab.summary)}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-3">
-                    <div className="flex flex-wrap gap-1">
-                      {lab.algorithms.map((alg) => (
-                        <span
-                          key={alg}
-                          className="rounded bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]"
-                        >
-                          {alg}
+            {/* Desktop Benchmark Table */}
+            <div className="mt-4 hidden overflow-x-auto md:block">
+              <table className="w-full border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)] font-mono text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
+                    <th className="py-2.5 pr-4">Study &amp; Domain</th>
+                    <th className="py-2.5 pr-4">Techniques &amp; Pipeline</th>
+                    <th className="py-2.5 pr-4">Verified Benchmark</th>
+                    <th className="py-2.5 text-right">Artifacts</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {filteredLabs.map((lab) => (
+                    <tr
+                      key={lab.id}
+                      className="transition hover:bg-[var(--bg-elevated)]/70"
+                    >
+                      <td className="py-3 pr-4 align-top">
+                        <div className="font-bold text-[var(--text-primary)]">
+                          {pick(lab.title)}
+                        </div>
+                        <div className="mt-0.5 font-mono text-[11px] text-accent-sapphire">
+                          {pick(lab.domain)}
+                        </div>
+                      </td>
+                      <td className="max-w-xs py-3 pr-4 align-top">
+                        <div className="flex flex-wrap gap-1">
+                          {lab.algorithms.map((alg) => (
+                            <span
+                              key={alg}
+                              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]"
+                            >
+                              {alg}
+                            </span>
+                          ))}
+                        </div>
+                        <p className="mt-1 line-clamp-1 text-[11.5px] text-[var(--text-muted)]">
+                          {pick(lab.summary)}
+                        </p>
+                      </td>
+                      <td className="py-3 pr-4 align-top whitespace-nowrap">
+                        <span className="badge-emerald inline-block rounded-md px-2 py-0.5 font-mono text-[11px] font-bold">
+                          {lab.bestMetric}
                         </span>
-                      ))}
-                    </div>
+                        <div className="mt-1 font-mono text-[10.5px] text-[var(--text-muted)]">
+                          {lab.secondaryMetric}
+                        </div>
+                      </td>
+                      <td className="py-3 text-right align-top whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <a
+                            href={lab.reportUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="badge-sapphire inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-mono text-[11px] font-semibold transition hover:opacity-90"
+                          >
+                            <BookOpen className="h-3 w-3" />
+                            REPORT.md
+                          </a>
+                          <a
+                            href={lab.notebookUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)]"
+                          >
+                            <FileSpreadsheet className="h-3 w-3 text-accent-amber" />
+                            .ipynb
+                          </a>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-                    <div className="flex items-center gap-2">
-                      <a
-                        href={lab.reportUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1.5 font-mono text-xs font-semibold text-indigo-400 transition hover:bg-indigo-500/20"
-                      >
-                        <BookOpen className="h-3.5 w-3.5" />
-                        {t.projects.openReport}
-                      </a>
-                      <a
-                        href={lab.notebookUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-secondary)] transition hover:border-cyan-400"
-                      >
-                        <FileSpreadsheet className="h-3.5 w-3.5 text-amber-400" />
-                        .ipynb
-                      </a>
+            {/* Mobile Compact Cards */}
+            <div className="mt-4 grid grid-cols-1 gap-3 md:hidden">
+              {filteredLabs.map((lab) => (
+                <div
+                  key={lab.id}
+                  className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="text-sm font-bold text-[var(--text-primary)]">
+                        {pick(lab.title)}
+                      </div>
+                      <div className="font-mono text-[11px] text-accent-sapphire">
+                        {pick(lab.domain)}
+                      </div>
                     </div>
+                    <span className="badge-emerald shrink-0 rounded px-2 py-0.5 font-mono text-[10.5px] font-bold">
+                      {lab.bestMetric}
+                    </span>
                   </div>
-                </SpotlightCard>
+                  <p className="mt-1.5 text-xs text-[var(--text-muted)]">
+                    {pick(lab.summary)}
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <a
+                      href={lab.reportUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="badge-sapphire inline-flex flex-1 items-center justify-center gap-1 rounded-lg py-1.5 font-mono text-xs font-semibold"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      REPORT.md
+                    </a>
+                    <a
+                      href={lab.notebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs text-[var(--text-secondary)]"
+                    >
+                      <FileSpreadsheet className="h-3.5 w-3.5 text-accent-amber" />
+                      .ipynb
+                    </a>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
+          </SpotlightCard>
         ) : null}
 
-        {/* TIER 3: Curated Open-Source Repository Archive */}
+        {/* TIER 3: Collapsible Curated Open-Source Repository Archive */}
         {showArchive ? (
-          <div className="space-y-4">
-            <div className="border-b border-[var(--border-subtle)] pb-3">
-              <h3 className="text-lg font-bold text-[var(--text-primary)]">
-                {t.projects.archiveHeader}
-              </h3>
-              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-                {t.projects.archiveSub}
-              </p>
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs sm:p-5">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div>
+                <h3 className="text-base font-bold text-[var(--text-primary)]">
+                  {t.projects.archiveHeader}
+                </h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  {t.projects.archiveSub}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={archiveExpanded}
+                onClick={() => setArchiveExpanded((prev) => !prev)}
+                className="inline-flex items-center gap-2 self-start rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)] sm:self-center"
+              >
+                <span>{archiveToggleLabel}</span>
+                {archiveExpanded ? (
+                  <ChevronUp className="h-4 w-4 text-accent-sapphire" />
+                ) : (
+                  <ChevronDown className="h-4 w-4 text-accent-sapphire" />
+                )}
+              </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {ARCHIVE_REPOS.map((repo) => (
+            {/* Always preview top 3 cleanly; expand all 9 on demand */}
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {(archiveExpanded
+                ? ARCHIVE_REPOS
+                : ARCHIVE_REPOS.slice(0, 3)
+              ).map((repo) => (
                 <a
                   key={repo.name}
                   href={repo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bento-card group flex flex-col justify-between p-4 transition hover:-translate-y-0.5"
+                  className="group flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 transition hover:border-[var(--border-strong)]"
                 >
-                  <div className="space-y-2">
+                  <div className="space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-indigo-400">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-xs font-bold text-accent-sapphire">
                         <FolderGit2 className="h-3.5 w-3.5" />
                         {repo.name}
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono text-xs text-[var(--text-muted)]">
-                        <Star className="h-3 w-3 text-amber-400" />
+                        <Star className="h-3 w-3 text-accent-amber" />
                         {repo.stars}
                       </span>
                     </div>
-                    <h4 className="text-sm font-bold text-[var(--text-primary)] group-hover:text-cyan-400">
+                    <h4 className="text-sm font-bold text-[var(--text-primary)] group-hover:underline">
                       {pick(repo.title)}
                     </h4>
                     <p className="text-xs leading-relaxed text-[var(--text-muted)]">
@@ -376,10 +522,10 @@ export function ProjectsSection({
 
                   <div className="mt-3 flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--text-muted)]">
                     <span className="inline-flex items-center gap-1">
-                      <Code2 className="h-3 w-3 text-cyan-400" />
+                      <Code2 className="h-3 w-3 text-accent-emerald" />
                       {repo.language}
                     </span>
-                    <ExternalLink className="h-3 w-3 opacity-70 group-hover:opacity-100" />
+                    <ExternalLink className="h-3 w-3" />
                   </div>
                 </a>
               ))}

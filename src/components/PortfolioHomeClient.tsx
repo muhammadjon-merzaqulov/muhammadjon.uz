@@ -7,12 +7,11 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { CaseStudyModal } from "@/components/CaseStudyModal";
-import { HeroSection } from "@/components/sections/HeroSection";
-import { AboutBentoSection } from "@/components/sections/AboutBentoSection";
-import { TimelineSection } from "@/components/sections/TimelineSection";
+import { HeroIdentitySection } from "@/components/sections/HeroIdentitySection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
-import { GitHubActivitySection } from "@/components/sections/GitHubActivitySection";
-import { SkillsCertsSection } from "@/components/sections/SkillsCertsSection";
+import { WorkExperienceSection } from "@/components/sections/WorkExperienceSection";
+import { EducationCertsSection } from "@/components/sections/EducationCertsSection";
+import { StackGitHubSection } from "@/components/sections/StackGitHubSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 
 interface PortfolioHomeClientProps {
@@ -35,12 +34,25 @@ export function PortfolioHomeClient({
     <div className="ambient-grid min-h-dvh">
       <Navbar />
       <main>
-        <HeroSection />
-        <AboutBentoSection avatarUrl={assets.avatarUrl} />
-        <TimelineSection />
-        <ProjectsSection onSelectProject={setSelectedProject} />
-        <GitHubActivitySection snapshot={githubSnapshot} />
-        <SkillsCertsSection />
+        {/* 01 · Split Executive Hero & Identity Console */}
+        <HeroIdentitySection avatarUrl={assets.avatarUrl} />
+
+        {/* 02 · Visual Flagship Systems, ML Benchmark Leaderboard & Archive */}
+        <ProjectsSection
+          projectImages={assets.projectImages}
+          onSelectProject={setSelectedProject}
+        />
+
+        {/* 03 · Dedicated Professional Work Experience */}
+        <WorkExperienceSection />
+
+        {/* 04 · Academic Formation & Verified Certifications */}
+        <EducationCertsSection />
+
+        {/* 05 · Technical Architecture Stack & Live GitHub Telemetry */}
+        <StackGitHubSection snapshot={githubSnapshot} />
+
+        {/* 06 · Direct Contact Console */}
         <ContactSection />
       </main>
       <Footer />

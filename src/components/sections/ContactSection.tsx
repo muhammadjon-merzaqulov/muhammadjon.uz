@@ -38,7 +38,6 @@ export function ContactSection() {
     }
   };
 
-  // Modern Web Guidance: Synchronize aria-invalid & dynamic aria-describedby with :user-invalid
   useEffect(() => {
     const form = formRef.current;
     if (!form) return;
@@ -173,7 +172,7 @@ export function ContactSection() {
       value: PROFILE.primaryEmail,
       href: `mailto:${PROFILE.primaryEmail}`,
       icon: Mail,
-      accent: "text-indigo-400",
+      accent: "text-accent-sapphire",
     },
     {
       key: "telegram",
@@ -181,7 +180,7 @@ export function ContactSection() {
       value: PROFILE.telegramHandle,
       href: PROFILE.telegramUrl,
       icon: Send,
-      accent: "text-cyan-400",
+      accent: "text-accent-emerald",
     },
     {
       key: "phone",
@@ -189,7 +188,7 @@ export function ContactSection() {
       value: PROFILE.phone,
       href: PROFILE.phoneHref,
       icon: Phone,
-      accent: "text-emerald-400",
+      accent: "text-accent-emerald",
     },
     {
       key: "secondary-email",
@@ -197,20 +196,20 @@ export function ContactSection() {
       value: PROFILE.secondaryEmail,
       href: `mailto:${PROFILE.secondaryEmail}`,
       icon: Mail,
-      accent: "text-amber-400",
+      accent: "text-accent-amber",
     },
   ];
 
   return (
     <section
       id="contact"
-      className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14"
+      className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16"
     >
       <div className="mb-8 space-y-2">
-        <p className="font-mono text-xs font-semibold uppercase tracking-widest text-indigo-400">
+        <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent-emerald">
           {t.contact.eyebrow}
         </p>
-        <h2 className="max-w-3xl text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+        <h2 className="max-w-3xl text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
           {t.contact.title}
         </h2>
         <p className="max-w-2xl text-sm text-[var(--text-muted)]">
@@ -218,7 +217,6 @@ export function ContactSection() {
         </p>
       </div>
 
-      {/* Polite live announcer for form accessibility */}
       <div
         ref={announcerRef}
         aria-live="polite"
@@ -226,7 +224,6 @@ export function ContactSection() {
       />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: One-Click Copy Cards & Verified Profiles */}
         <div className="space-y-4 lg:col-span-5">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
             {contactCards.map((card) => {
@@ -236,7 +233,7 @@ export function ContactSection() {
                 <SpotlightCard key={card.key} className="p-4">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-xs text-[var(--text-muted)]">
+                      <div className="text-xs font-medium text-[var(--text-muted)]">
                         {card.label}
                       </div>
                       <a
@@ -249,7 +246,7 @@ export function ContactSection() {
                             ? "noopener noreferrer"
                             : undefined
                         }
-                        className="mt-0.5 flex items-center gap-2 truncate font-mono text-sm font-bold text-[var(--text-primary)] hover:text-cyan-400"
+                        className="mt-0.5 flex items-center gap-2 truncate font-mono text-sm font-bold text-[var(--text-primary)] hover:underline"
                       >
                         <Icon
                           className={`h-4 w-4 shrink-0 ${card.accent}`}
@@ -263,12 +260,12 @@ export function ContactSection() {
                       type="button"
                       onClick={() => handleCopy(card.key, card.value)}
                       aria-label={`${t.contact.copyAction} ${card.value}`}
-                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-cyan-400"
+                      className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--accent-sapphire)]"
                     >
                       {isCopied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          <span className="text-emerald-400">
+                          <Check className="h-3.5 w-3.5 text-accent-emerald" />
+                          <span className="text-accent-emerald">
                             {t.contact.copiedAction}
                           </span>
                         </>
@@ -285,14 +282,13 @@ export function ContactSection() {
             })}
           </div>
 
-          {/* Direct Platform Links */}
           <SpotlightCard className="p-4">
             <div className="grid grid-cols-2 gap-2.5 text-xs font-semibold">
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--text-primary)] transition hover:border-indigo-400"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
               >
                 <span className="inline-flex items-center gap-2">
                   <Github className="h-4 w-4" />
@@ -305,10 +301,10 @@ export function ContactSection() {
                 href={PROFILE.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--text-primary)] transition hover:border-indigo-400"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
               >
                 <span className="inline-flex items-center gap-2">
-                  <Linkedin className="h-4 w-4 text-indigo-400" />
+                  <Linkedin className="h-4 w-4 text-accent-sapphire" />
                   LinkedIn
                 </span>
                 <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" />
@@ -318,15 +314,15 @@ export function ContactSection() {
                 href={PROFILE.powerBiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--text-primary)] transition hover:border-amber-400"
+                className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2.5 text-[var(--text-primary)] transition hover:border-[var(--accent-amber)]"
               >
                 <span>Power BI Hub</span>
-                <ExternalLink className="h-3.5 w-3.5 text-amber-400" />
+                <ExternalLink className="h-3.5 w-3.5 text-accent-amber" />
               </a>
 
               <a
                 href={PROFILE.demoLabUrl}
-                className="flex items-center justify-between rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-2.5 text-cyan-400 transition hover:bg-cyan-500/20"
+                className="badge-emerald flex items-center justify-between rounded-lg px-3 py-2.5 transition hover:opacity-90"
               >
                 <span>AI/ML Lab</span>
                 <ExternalLink className="h-3.5 w-3.5" />
@@ -335,7 +331,6 @@ export function ContactSection() {
           </SpotlightCard>
         </div>
 
-        {/* Right: Validated Contact Form (:user-invalid + Honeypot + Rate-Limit) */}
         <SpotlightCard className="p-6 sm:p-7 lg:col-span-7">
           <h3 className="text-lg font-bold text-[var(--text-primary)]">
             {t.contact.formTitle}
@@ -349,7 +344,6 @@ export function ContactSection() {
             onSubmit={handleSubmit}
             className="mt-5 space-y-4"
           >
-            {/* Anti-spam Honeypot */}
             <div className="visually-hidden" aria-hidden="true">
               <label htmlFor="company_website">Company Website</label>
               <input
@@ -379,11 +373,11 @@ export function ContactSection() {
                   autoComplete="name"
                   placeholder={t.contact.namePlaceholder}
                   data-error="contact-name-error"
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sapphire)] focus:outline-none"
                 />
                 <div
                   id="contact-name-error"
-                  className="form-field-error mt-1.5 items-center gap-1.5 text-xs text-red-400"
+                  className="form-field-error mt-1.5 items-center gap-1.5 text-xs font-medium text-[var(--accent-danger-fg)]"
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   <span>{t.contact.nameError}</span>
@@ -397,7 +391,6 @@ export function ContactSection() {
                 >
                   {t.contact.emailLabel}
                 </label>
-                {/* Hint placed above input per Modern Web Guidance */}
                 <span
                   id="contact-email-hint"
                   className="mb-1 block font-mono text-[10.5px] text-[var(--text-muted)]"
@@ -414,11 +407,11 @@ export function ContactSection() {
                   aria-describedby="contact-email-hint"
                   placeholder={t.contact.emailPlaceholder}
                   data-error="contact-email-error"
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sapphire)] focus:outline-none"
                 />
                 <div
                   id="contact-email-error"
-                  className="form-field-error mt-1.5 items-center gap-1.5 text-xs text-red-400"
+                  className="form-field-error mt-1.5 items-center gap-1.5 text-xs font-medium text-[var(--accent-danger-fg)]"
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                   <span>{t.contact.emailError}</span>
@@ -442,11 +435,11 @@ export function ContactSection() {
                 maxLength={160}
                 placeholder={t.contact.subjectPlaceholder}
                 data-error="contact-subject-error"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sapphire)] focus:outline-none"
               />
               <div
                 id="contact-subject-error"
-                className="form-field-error mt-1.5 items-center gap-1.5 text-xs text-red-400"
+                className="form-field-error mt-1.5 items-center gap-1.5 text-xs font-medium text-[var(--accent-danger-fg)]"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span>{t.contact.subjectError}</span>
@@ -469,11 +462,11 @@ export function ContactSection() {
                 maxLength={3000}
                 placeholder={t.contact.messagePlaceholder}
                 data-error="contact-message-error"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sapphire)] focus:outline-none"
               />
               <div
                 id="contact-message-error"
-                className="form-field-error mt-1.5 items-center gap-1.5 text-xs text-red-400"
+                className="form-field-error mt-1.5 items-center gap-1.5 text-xs font-medium text-[var(--accent-danger-fg)]"
               >
                 <AlertCircle className="h-3.5 w-3.5 shrink-0" />
                 <span>{t.contact.messageError}</span>
@@ -484,7 +477,7 @@ export function ContactSection() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-accent px-5 py-2.5 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-accent px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 {submitting ? t.contact.submitting : t.contact.submitButton}
@@ -494,7 +487,7 @@ export function ContactSection() {
                 href={PROFILE.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-mono text-xs font-medium text-cyan-400 hover:underline"
+                className="font-mono text-xs font-semibold text-accent-sapphire hover:underline"
               >
                 {t.contact.openTelegramDirect}
               </a>
@@ -503,7 +496,7 @@ export function ContactSection() {
             {status === "delivered" ? (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-400"
+                className="badge-emerald flex items-center gap-2 rounded-xl p-3 text-xs font-medium"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{t.contact.successDelivered}</span>
@@ -513,7 +506,7 @@ export function ContactSection() {
             {status === "fallback" ? (
               <div
                 role="status"
-                className="flex items-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-3 text-xs text-cyan-400"
+                className="badge-sapphire flex items-center gap-2 rounded-xl p-3 text-xs font-medium"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 <span>{t.contact.successFallback}</span>
@@ -523,7 +516,7 @@ export function ContactSection() {
             {status === "error" ? (
               <div
                 role="alert"
-                className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-400"
+                className="badge-danger flex items-center gap-2 rounded-xl p-3 text-xs font-medium"
               >
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{t.contact.errorGeneric}</span>
