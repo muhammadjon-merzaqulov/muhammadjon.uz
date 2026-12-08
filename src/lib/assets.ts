@@ -1,26 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
+import { FEATURED_PROJECTS } from "@/data/portfolio";
 
 export interface PublicAssetsStatus {
   avatarUrl: string | null;
   hasCvPdf: boolean;
+  projectImages: Record<string, string>;
 }
 
 const AVATAR_CANDIDATES = [
   "avatar.webp",
   "avatar.avif",
-  "avatar.png",
-  "avatar.jpg",
   "avatar.jpeg",
+  "avatar.jpg",
+  "avatar.png",
   "avatar.svg",
 ];
+
+const PROJECT_IMG_EXTS = [".webp", ".avif", ".png", ".jpg", ".jpeg"];
 
 export function getPublicAssets(): PublicAssetsStatus {
   const rootDir = process.cwd();
   const publicDir = path.join(rootDir, "public");
   const imagesDir = path.join(publicDir, "images");
+  const projectImagesDir = path.join(imagesDir, "projects");
 
-  // Auto-sync MuhammadjonMerzaqulovCV.pdf into public/cv.pdf if dropped into workspace root
   const rootCvPath = path.join(rootDir, "MuhammadjonMerzaqulovCV.pdf");
   const publicCvPath = path.join(publicDir, "cv.pdf");
 
@@ -53,8 +57,31 @@ export function getPublicAssets(): PublicAssetsStatus {
     hasCvPdf = false;
   }
 
+  const projectImages: Record<string, string> = {};
+  try {
+    if (fs.existsSync(projectImagesDir)) {
+      for (const proj of FEATURED_PROJECTS) {
+        for (const key of [proj.id, proj.slug]) {
+          let matched = false;
+          for (const ext of PROJECT_IMG_EXTS) {
+            const candidate = path.join(projectImagesDir, `${key}${ext}`);
+            if (fs.existsSync(candidate)) {
+              projectImages[proj.id] = `/images/projects/${key}${ext}`;
+              matched = true;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+      }
+    }
+  } catch {
+    // Ignore project image scan errors
+  }
+
   return {
     avatarUrl,
     hasCvPdf,
+    projectImages,
   };
 }

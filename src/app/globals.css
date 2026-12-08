@@ -5,42 +5,126 @@
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+/* ==========================================================================
+   Executive Dual-Theme Palette:
+   - Dark Default: Carbon Graphite (#0A0D12 / #121721) + Emerald & Sapphire
+   - Light Mode:   Warm Alabaster / Pearl Stone (#F4F3EE / #FFFFFF) + Forest & Cobalt
+   ========================================================================== */
+
 :root {
   color-scheme: dark light;
-  --bg-canvas: #09090b;
-  --bg-card: #111114;
-  --bg-elevated: #17171c;
-  --bg-glass: rgba(17, 17, 20, 0.78);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #fafafa;
-  --text-secondary: #d4d4d8;
-  --text-muted: #a1a1aa;
-  --accent-indigo: #6366f1;
-  --accent-cyan: #22d3ee;
+  --bg-canvas: #0a0d12;
+  --bg-subtle: #0e131b;
+  --bg-card: #121721;
+  --bg-elevated: #181f2c;
+  --bg-glass: rgba(14, 19, 27, 0.82);
+
+  --border-subtle: rgba(255, 255, 255, 0.085);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --card-rim: rgba(255, 255, 255, 0.07);
+
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  /* Semantic High-Contrast Accents (Dark Mode) */
   --accent-emerald: #10b981;
-  --spotlight-fill: rgba(99, 102, 241, 0.13);
-  --spotlight-border: rgba(34, 211, 238, 0.35);
-  --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+  --accent-emerald-fg: #34d399;
+  --accent-emerald-soft: rgba(16, 185, 129, 0.13);
+  --accent-emerald-border: rgba(52, 211, 153, 0.28);
+
+  --accent-sapphire: #3b82f6;
+  --accent-sapphire-fg: #60a5fa;
+  --accent-sapphire-soft: rgba(59, 130, 246, 0.14);
+  --accent-sapphire-border: rgba(96, 165, 250, 0.3);
+
+  --accent-amber: #f59e0b;
+  --accent-amber-fg: #fbbf24;
+  --accent-amber-soft: rgba(245, 158, 11, 0.13);
+  --accent-amber-border: rgba(251, 191, 36, 0.28);
+
+  --accent-danger-fg: #f87171;
+  --accent-danger-soft: rgba(239, 68, 68, 0.12);
+  --accent-danger-border: rgba(248, 113, 113, 0.32);
+
+  --btn-primary-bg: linear-gradient(135deg, #059669 0%, #2563eb 100%);
+  --text-gradient: linear-gradient(135deg, #34d399 0%, #60a5fa 100%);
+
+  --spotlight-fill: rgba(16, 185, 129, 0.1);
+  --shadow-card:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 20px 42px -20px rgba(0, 0, 0, 0.72);
+  --shadow-card-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 24px 48px -18px rgba(0, 0, 0, 0.82);
+
+  accent-color: #10b981;
+  scrollbar-color: #334155 #0a0d12;
 }
 
 :root.light {
   color-scheme: light;
-  --bg-canvas: #f8fafc;
+  --bg-canvas: #f4f3ee;
+  --bg-subtle: #eae8e0;
   --bg-card: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-glass: rgba(255, 255, 255, 0.84);
-  --border-subtle: rgba(15, 23, 42, 0.1);
+  --bg-elevated: #f6f5f0;
+  --bg-glass: rgba(250, 249, 245, 0.88);
+
+  --border-subtle: rgba(15, 23, 42, 0.095);
   --border-strong: rgba(15, 23, 42, 0.2);
-  --text-primary: #09090b;
-  --text-secondary: #1e293b;
-  --text-muted: #475569;
-  --accent-indigo: #4f46e5;
-  --accent-cyan: #0891b2;
-  --accent-emerald: #059669;
-  --spotlight-fill: rgba(79, 70, 229, 0.07);
-  --spotlight-border: rgba(8, 145, 178, 0.32);
-  --shadow-card: 0 14px 34px -16px rgba(15, 23, 42, 0.12);
+  --card-rim: rgba(255, 255, 255, 0.9);
+
+  --text-primary: #0f172a;
+  --text-secondary: #293548;
+  --text-muted: #526071;
+
+  /* Semantic High-Contrast Accents (Light Mode — WCAG AA/AAA 5.4:1 to 8.8:1) */
+  --accent-emerald: #047857;
+  --accent-emerald-fg: #065f46;
+  --accent-emerald-soft: rgba(4, 120, 87, 0.085);
+  --accent-emerald-border: rgba(4, 120, 87, 0.24);
+
+  --accent-sapphire: #1d4ed8;
+  --accent-sapphire-fg: #1e40af;
+  --accent-sapphire-soft: rgba(29, 78, 216, 0.08);
+  --accent-sapphire-border: rgba(29, 78, 216, 0.23);
+
+  --accent-amber: #b45309;
+  --accent-amber-fg: #92400e;
+  --accent-amber-soft: rgba(180, 83, 9, 0.085);
+  --accent-amber-border: rgba(180, 83, 9, 0.24);
+
+  --accent-danger-fg: #b91c1c;
+  --accent-danger-soft: rgba(220, 38, 38, 0.08);
+  --accent-danger-border: rgba(185, 28, 28, 0.26);
+
+  --btn-primary-bg: linear-gradient(135deg, #047857 0%, #1d4ed8 100%);
+  --text-gradient: linear-gradient(135deg, #047857 0%, #1d4ed8 100%);
+
+  --spotlight-fill: rgba(4, 120, 87, 0.055);
+  --shadow-card:
+    0 1px 2px rgba(15, 23, 42, 0.045),
+    0 14px 32px -16px rgba(15, 23, 42, 0.09);
+  --shadow-card-hover:
+    0 2px 4px rgba(15, 23, 42, 0.06),
+    0 20px 38px -16px rgba(15, 23, 42, 0.14);
+
+  accent-color: #047857;
+  scrollbar-color: #94a3b8 #eae8e0;
+}
+
+/* FOUC-Free Theme Logo Visibility */
+.logo-for-light {
+  display: none;
+}
+.logo-for-dark {
+  display: block;
+}
+:root.light .logo-for-light {
+  display: block;
+}
+:root.light .logo-for-dark {
+  display: none;
 }
 
 html {
@@ -64,23 +148,25 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Subtle ambient background grid & top glow */
+/* Architectural Grid & Soft Atmospheric Glow */
 .ambient-grid {
+  background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.16), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 85% 8%, rgba(34, 211, 238, 0.09), transparent 60%),
-    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+    radial-gradient(ellipse 75% 42% at 50% -12%, rgba(16, 185, 129, 0.13), transparent 64%),
+    radial-gradient(ellipse 50% 34% at 88% 6%, rgba(59, 130, 246, 0.11), transparent 60%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.026) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.026) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
   background-position: center top;
 }
 
 :root.light .ambient-grid {
+  background-color: var(--bg-canvas);
   background-image:
-    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(79, 70, 229, 0.09), transparent 65%),
-    radial-gradient(ellipse 55% 40% at 85% 8%, rgba(8, 145, 178, 0.07), transparent 60%),
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+    radial-gradient(ellipse 75% 40% at 50% -14%, rgba(4, 120, 87, 0.075), transparent 66%),
+    radial-gradient(ellipse 50% 34% at 86% 6%, rgba(29, 78, 216, 0.065), transparent 62%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.032) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.032) 1px, transparent 1px);
 }
 
 /* Bento Card & Pointer-Fine Radial Spotlight */
@@ -90,11 +176,16 @@ body {
   border: 1px solid var(--border-subtle);
   border-radius: 1.125rem;
   box-shadow: var(--shadow-card);
-  transition: border-color 200ms ease, transform 200ms ease, background-color 200ms ease;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease,
+    transform 200ms ease,
+    background-color 200ms ease;
 }
 
 .bento-card:hover {
   border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
 }
 
 @media (pointer: fine) {
@@ -125,15 +216,63 @@ body {
   }
 }
 
+/* Semantic Typography, Badges & CTA Utilities */
 .text-gradient-accent {
-  background: linear-gradient(135deg, var(--accent-indigo) 0%, var(--accent-cyan) 100%);
+  background: var(--text-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-gradient-accent {
-  background: linear-gradient(135deg, var(--accent-indigo) 0%, var(--accent-cyan) 100%);
+  background: var(--btn-primary-bg);
+}
+
+.text-accent-emerald {
+  color: var(--accent-emerald-fg);
+}
+
+.text-accent-sapphire {
+  color: var(--accent-sapphire-fg);
+}
+
+.text-accent-amber {
+  color: var(--accent-amber-fg);
+}
+
+.badge-emerald {
+  background-color: var(--accent-emerald-soft);
+  border: 1px solid var(--accent-emerald-border);
+  color: var(--accent-emerald-fg);
+}
+
+.badge-sapphire {
+  background-color: var(--accent-sapphire-soft);
+  border: 1px solid var(--accent-sapphire-border);
+  color: var(--accent-sapphire-fg);
+}
+
+.badge-amber {
+  background-color: var(--accent-amber-soft);
+  border: 1px solid var(--accent-amber-border);
+  color: var(--accent-amber-fg);
+}
+
+.badge-danger {
+  background-color: var(--accent-danger-soft);
+  border: 1px solid var(--accent-danger-border);
+  color: var(--accent-danger-fg);
+}
+
+/* Forced Colors (Windows High Contrast) Fallback */
+@media (forced-colors: active) {
+  .bento-card {
+    border: 1px solid CanvasText;
+  }
+  .text-gradient-accent {
+    background: none;
+    color: CanvasText;
+  }
 }
 
 /* Native <dialog> Modern Web Guidance: scroll containment & @starting-style */
@@ -144,7 +283,7 @@ dialog.portfolio-dialog {
   border-radius: 1.25rem;
   background-color: var(--bg-card);
   color: var(--text-primary);
-  box-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.78);
+  box-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.65);
   max-height: min(88dvh, 880px);
   opacity: 0;
   transform: translateY(10px) scale(0.985);
@@ -174,13 +313,17 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(9, 9, 11, 0.72);
+  background-color: rgba(10, 13, 18, 0.68);
   backdrop-filter: blur(7px);
   opacity: 0;
   transition:
     opacity 180ms ease,
     overlay 180ms allow-discrete,
     display 180ms allow-discrete;
+}
+
+:root.light dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.42);
 }
 
 dialog[open]::backdrop {
@@ -199,8 +342,8 @@ dialog[open]::backdrop {
 }
 
 :is(input, textarea):is(:user-invalid, .user-invalid-fallback) {
-  border-color: #ef4444 !important;
-  background-color: rgba(239, 68, 68, 0.06);
+  border-color: var(--accent-danger-fg) !important;
+  background-color: var(--accent-danger-soft);
 }
 
 :is(input, textarea):is(:user-invalid, .user-invalid-fallback) ~ .form-field-error {
@@ -208,7 +351,7 @@ dialog[open]::backdrop {
 }
 
 :is(input, textarea):user-valid {
-  border-color: rgba(16, 185, 129, 0.55);
+  border-color: var(--accent-emerald-border);
 }
 
 /* Visually hidden helper for polite ARIA live announcer */
@@ -226,7 +369,7 @@ dialog[open]::backdrop {
 
 /* Visible keyboard focus ring */
 :focus-visible {
-  outline: 2px solid var(--accent-cyan);
+  outline: 2px solid var(--accent-sapphire);
   outline-offset: 2px;
 }
 
