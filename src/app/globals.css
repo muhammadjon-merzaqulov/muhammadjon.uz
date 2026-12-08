@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark light;
+  --bg-canvas: #09090b;
+  --bg-card: #111114;
+  --bg-elevated: #17171c;
+  --bg-glass: rgba(17, 17, 20, 0.78);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #a1a1aa;
+  --accent-indigo: #6366f1;
+  --accent-cyan: #22d3ee;
+  --accent-emerald: #10b981;
+  --spotlight-fill: rgba(99, 102, 241, 0.13);
+  --spotlight-border: rgba(34, 211, 238, 0.35);
+  --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+}
+
+:root.light {
+  color-scheme: light;
+  --bg-canvas: #f8fafc;
+  --bg-card: #ffffff;
+  --bg-elevated: #f1f5f9;
+  --bg-glass: rgba(255, 255, 255, 0.84);
+  --border-subtle: rgba(15, 23, 42, 0.1);
+  --border-strong: rgba(15, 23, 42, 0.2);
+  --text-primary: #09090b;
+  --text-secondary: #1e293b;
+  --text-muted: #475569;
+  --accent-indigo: #4f46e5;
+  --accent-cyan: #0891b2;
+  --accent-emerald: #059669;
+  --spotlight-fill: rgba(79, 70, 229, 0.07);
+  --spotlight-border: rgba(8, 145, 178, 0.32);
+  --shadow-card: 0 14px 34px -16px rgba(15, 23, 42, 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Subtle ambient background grid & top glow */
+.ambient-grid {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.16), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 8%, rgba(34, 211, 238, 0.09), transparent 60%),
+    linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 56px 56px, 56px 56px;
+  background-position: center top;
+}
+
+:root.light .ambient-grid {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -15%, rgba(79, 70, 229, 0.09), transparent 65%),
+    radial-gradient(ellipse 55% 40% at 85% 8%, rgba(8, 145, 178, 0.07), transparent 60%),
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+}
+
+/* Bento Card & Pointer-Fine Radial Spotlight */
+.bento-card {
+  position: relative;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1.125rem;
+  box-shadow: var(--shadow-card);
+  transition: border-color 200ms ease, transform 200ms ease, background-color 200ms ease;
+}
+
+.bento-card:hover {
+  border-color: var(--border-strong);
+}
+
+@media (pointer: fine) {
+  .bento-spotlight {
+    --spot-x: -999px;
+    --spot-y: -999px;
+    overflow: hidden;
+  }
+
+  .bento-spotlight::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    opacity: 0;
+    transition: opacity 240ms ease;
+    background: radial-gradient(
+      460px circle at var(--spot-x) var(--spot-y),
+      var(--spotlight-fill),
+      transparent 65%
+    );
+    z-index: 0;
+  }
+
+  .bento-spotlight:hover::before {
+    opacity: 1;
+  }
+}
+
+.text-gradient-accent {
+  background: linear-gradient(135deg, var(--accent-indigo) 0%, var(--accent-cyan) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.bg-gradient-accent {
+  background: linear-gradient(135deg, var(--accent-indigo) 0%, var(--accent-cyan) 100%);
+}
+
+/* Native <dialog> Modern Web Guidance: scroll containment & @starting-style */
+dialog.portfolio-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 1.25rem;
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+  box-shadow: 0 32px 72px -16px rgba(0, 0, 0, 0.78);
+  max-height: min(88dvh, 880px);
+  opacity: 0;
+  transform: translateY(10px) scale(0.985);
+  transition:
+    opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog.portfolio-dialog[open] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  dialog.portfolio-dialog[open] {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(9, 9, 11, 0.72);
+  backdrop-filter: blur(7px);
+  opacity: 0;
+  transition:
+    opacity 180ms ease,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+
+dialog[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+/* Form Validation after interaction (:user-invalid + fallback) */
+.form-field-error {
+  display: none;
+}
+
+:is(input, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: #ef4444 !important;
+  background-color: rgba(239, 68, 68, 0.06);
+}
+
+:is(input, textarea):is(:user-invalid, .user-invalid-fallback) ~ .form-field-error {
+  display: flex;
+}
+
+:is(input, textarea):user-valid {
+  border-color: rgba(16, 185, 129, 0.55);
+}
+
+/* Visually hidden helper for polite ARIA live announcer */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Visible keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* 1-Page A4 Print Stylesheet for /cv */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8.5mm 11mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    font-size: 9.2pt !important;
+    line-height: 1.32 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .cv-print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #09090b !important;
+  }
+
+  .cv-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
