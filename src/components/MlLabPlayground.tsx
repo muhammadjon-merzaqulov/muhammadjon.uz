@@ -7,6 +7,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CommandPalette } from "@/components/CommandPalette";
 import { SpotlightCard } from "@/components/ui/SpotlightCard";
+import type { LocalizedText } from "@/types/portfolio";
 import {
   ArrowLeft,
   BookOpen,
@@ -14,9 +15,12 @@ import {
   CloudRain,
   FileSpreadsheet,
   Github,
+  Info,
   Landmark,
   MessageSquareText,
   Sparkles,
+  TrendingDown,
+  TrendingUp,
 } from "lucide-react";
 
 type SimulatorTab = "loan" | "salary" | "weather" | "sentiment";
@@ -28,28 +32,434 @@ function sigmoid(z: number): number {
   return 1 / (1 + Math.exp(-z));
 }
 
-const SENTIMENT_PRESETS = [
-  {
-    label: "Informal Neutral Update",
-    text: "Just landed in Astana for the exchange semester, grabbing coffee before the 9am lecture.",
+const LAB_COPY = {
+  back: {
+    en: "Back to Portfolio",
+    uz: "Portfolioga qaytish",
+    ru: "Назад в портфолио",
   },
-  {
-    label: "Slang Positive Tech Tweet",
-    text: "ngl this containerized ArcFace setup runs crazy fast on the VM, zero lag!! 🔥",
+  badge: {
+    en: "Interactive ML Sandbox · demo.muhammadjon.uz",
+    uz: "Interaktiv ML Laboratoriya · demo.muhammadjon.uz",
+    ru: "Интерактивная ML-песочница · demo.muhammadjon.uz",
   },
-  {
-    label: "Mixed / Subtle Critique",
-    text: "UI looks clean tbh, though export crashed twice when uploading larger spreadsheets.",
+  title: {
+    en: "Test Real Machine Learning Models Live",
+    uz: "Haqiqiy Machine Learning Modellarini Jonli Sinab Ko'ring",
+    ru: "Протестируйте реальные ML-модели в реальном времени",
   },
-  {
-    label: "Strong Negative",
-    text: "Worst outage this week — login broke again and support never replied.",
+  subtitle: {
+    en: "Adjust everyday inputs or click an example scenario below — every prediction updates instantly in your browser using coefficients trained on real datasets.",
+    uz: "Slayderlarni suring yoki tayyor misollardan birini bosing — har bir bashorat haqiqiy ma'lumotlarda o'qitilgan modellar asosida bir zumda hisoblanadi.",
+    ru: "Меняйте параметры или нажмите на готовый сценарий ниже — прогноз пересчитывается мгновенно на базе обученных моделей.",
   },
-];
+  presetsLabel: {
+    en: "Try a 1-click example:",
+    uz: "Tayyor misolni sinab ko'ring:",
+    ru: "Готовые сценарии:",
+  },
+  whyTitle: {
+    en: "Why did the model decide this?",
+    uz: "Model nima uchun bunday qarorga keldi?",
+    ru: "Почему модель приняла такое решение?",
+  },
+  positiveFactor: {
+    en: "Pushes score UP",
+    uz: "Ballni oshiradi",
+    ru: "Повышает оценку",
+  },
+  negativeFactor: {
+    en: "Pulls score DOWN",
+    uz: "Ballni tushiradi",
+    ru: "Снижает оценку",
+  },
+  specsLabel: {
+    en: "Model Details",
+    uz: "Model Tafsilotlari",
+    ru: "Детали модели",
+  },
+  readReport: {
+    en: "Read REPORT.md",
+    uz: "REPORT.md o'qish",
+    ru: "Читать REPORT.md",
+  },
+  openNotebook: {
+    en: "Open Notebook",
+    uz: "Notebook (.ipynb)",
+    ru: "Открыть ноутбук",
+  },
+  tabs: {
+    loan: {
+      en: "Bank Loan Check",
+      uz: "Bank Kredit Tekshiruvi",
+      ru: "Проверка кредита",
+    },
+    salary: {
+      en: "AI Job Salary",
+      uz: "AI Ish Haqi Prognozi",
+      ru: "Зарплата в AI/IT",
+    },
+    weather: {
+      en: "Rain Forecast",
+      uz: "Yomg'ir Bashorati",
+      ru: "Прогноз дождя",
+    },
+    sentiment: {
+      en: "Tweet Sentiment",
+      uz: "Matn Kayfiyati (NLP)",
+      ru: "Тональность твитов",
+    },
+  },
+  loan: {
+    whatTitle: {
+      en: "What this model does: Predicts whether a bank will approve a personal loan based on income, education, card spending, and savings.",
+      uz: "Bu model nima qiladi: Mijozning yillik daromadi, ma'lumoti, karta xarajatlari va omonatiga qarab bank kredit berish ehtimolini hisoblaydi.",
+      ru: "Что делает модель: Оценивает вероятность одобрения банковского кредита по доходу, образованию, расходам по карте и вкладам.",
+    },
+    presets: [
+      {
+        label: {
+          en: "High-Income Applicant",
+          uz: "Yuqori Daromadli Mijoz",
+          ru: "Высокий доход",
+        },
+        income: 155,
+        edu: 3 as const,
+        cc: 3.8,
+        fam: 3,
+        cd: true,
+      },
+      {
+        label: {
+          en: "Borderline Profile",
+          uz: "O'rtacha Mijoz",
+          ru: "Пограничный профиль",
+        },
+        income: 95,
+        edu: 2 as const,
+        cc: 2.1,
+        fam: 2,
+        cd: false,
+      },
+      {
+        label: {
+          en: "Early-Career Graduate",
+          uz: "Yosh Mutaxassis",
+          ru: "Молодой специалист",
+        },
+        income: 42,
+        edu: 1 as const,
+        cc: 0.9,
+        fam: 1,
+        cd: false,
+      },
+    ],
+    incomeLabel: {
+      en: "Annual Household Income",
+      uz: "Yillik Daromad",
+      ru: "Годовой доход семьи",
+    },
+    eduLabel: {
+      en: "Education Level",
+      uz: "Ta'lim Darajasi",
+      ru: "Уровень образования",
+    },
+    eduOptions: [
+      { value: 1 as const, en: "Bachelor's", uz: "Bakalavr", ru: "Бакалавр" },
+      { value: 2 as const, en: "Master's", uz: "Magistr", ru: "Магистр" },
+      { value: 3 as const, en: "PhD / Pro", uz: "PhD / Ilmiy", ru: "PhD / Профи" },
+    ],
+    ccLabel: {
+      en: "Monthly Card Spending",
+      uz: "Oylik Karta Xarajati",
+      ru: "Месячные траты по карте",
+    },
+    famLabel: {
+      en: "Family Members",
+      uz: "Oila A'zolari Soni",
+      ru: "Размер семьи",
+    },
+    cdLabel: {
+      en: "Has Bank Deposit (CD Account)?",
+      uz: "Bankda Omonati (CD) bormi?",
+      ru: "Есть депозит (CD счёт)?",
+    },
+    yes: { en: "Yes", uz: "Ha", ru: "Да" },
+    no: { en: "No", uz: "Yo'q", ru: "Нет" },
+    strictModeLabel: {
+      en: "Approval Policy",
+      uz: "Bank Qaror Chegarasi",
+      ru: "Политика одобрения",
+    },
+    standardPolicy: {
+      en: "Standard (50% cutoff)",
+      uz: "Standart (50% chegara)",
+      ru: "Стандарт (порог 50%)",
+    },
+    flexiblePolicy: {
+      en: "Flexible (25% cutoff — catches more approvals)",
+      uz: "Moslashuvchan (25% chegara — ko'proq tasdiq)",
+      ru: "Гибкая (порог 25% — больше одобрений)",
+    },
+    resultTitle: {
+      en: "Approval Probability",
+      uz: "Kredit Tasdiqlanish Ehtimoli",
+      ru: "Вероятность одобрения",
+    },
+    approvedBadge: {
+      en: "Likely Approved",
+      uz: "Tasdiqlanishi Mumkin",
+      ru: "Вероятно одобрят",
+    },
+    declinedBadge: {
+      en: "Likely Declined",
+      uz: "Rad Etilishi Mumkin",
+      ru: "Вероятно откажут",
+    },
+    factors: {
+      income: { en: "Annual Income", uz: "Yillik Daromad", ru: "Годовой доход" },
+      edu: { en: "Education Tier", uz: "Ta'lim Darajasi", ru: "Образование" },
+      cd: { en: "Bank Deposit", uz: "Bank Omonati", ru: "Депозит в банке" },
+      cc: { en: "Card Spending", uz: "Karta Xarajati", ru: "Траты по карте" },
+      fam: { en: "Family Size", uz: "Oila Hajmi", ru: "Размер семьи" },
+    },
+    specs: {
+      en: "Trained on 4,353 bank customers · Accuracy: 96.90% · Model: Logistic Regression",
+      uz: "4 353 ta bank mijozi ma'lumotida o'qitilgan · Aniqlik: 96.90% · Model: Logistic Regression",
+      ru: "Обучено на 4 353 клиентах банка · Точность: 96.90% · Модель: Logistic Regression",
+    },
+  },
+  salary: {
+    whatTitle: {
+      en: "What this model does: Estimates fair annual USD compensation for Data & AI roles based on seniority, region, company size, and technical skills.",
+      uz: "Bu model nima qiladi: Tajriba darajasi, mintaqa, kompaniya hajmi va ko'nikmalarga qarab Data/AI mutaxassisi uchun yillik maoshni (USD) baholaydi.",
+      ru: "Что делает модель: Оценивает годовую зарплату (USD) в сфере Data/AI по грейду, региону, размеру компании и навыкам.",
+    },
+    presets: [
+      {
+        label: {
+          en: "Senior US Engineer",
+          uz: "Senior (AQSh)",
+          ru: "Senior (США)",
+        },
+        exp: 3 as const,
+        size: 3 as const,
+        years: 7,
+        reg: "North America" as const,
+        skills: ["Python", "SQL", "AWS", "PyTorch", "Kubernetes"],
+      },
+      {
+        label: {
+          en: "Mid EU Analyst",
+          uz: "Middle (Yevropa)",
+          ru: "Middle (Европа)",
+        },
+        exp: 2 as const,
+        size: 2 as const,
+        years: 3,
+        reg: "Europe" as const,
+        skills: ["Python", "SQL", "Tableau"],
+      },
+      {
+        label: {
+          en: "Entry Asia Specialist",
+          uz: "Junior (Osiyo)",
+          ru: "Junior (Азия)",
+        },
+        exp: 1 as const,
+        size: 1 as const,
+        years: 1,
+        reg: "Asia" as const,
+        skills: ["Python", "SQL"],
+      },
+    ],
+    seniorityLabel: {
+      en: "Experience Level",
+      uz: "Lavozim Darajasi",
+      ru: "Уровень (Грейд)",
+    },
+    seniorityOptions: [
+      { value: 1 as const, en: "Junior", uz: "Junior", ru: "Junior" },
+      { value: 2 as const, en: "Middle", uz: "Middle", ru: "Middle" },
+      { value: 3 as const, en: "Senior", uz: "Senior", ru: "Senior" },
+      { value: 4 as const, en: "Lead / Exec", uz: "Lead / Rahbar", ru: "Lead / Директор" },
+    ],
+    companyLabel: {
+      en: "Company Size",
+      uz: "Kompaniya Hajmi",
+      ru: "Размер компании",
+    },
+    companyOptions: [
+      { value: 1 as const, en: "Startup / Small", uz: "Kichik / Startap", ru: "Стартап / Малая" },
+      { value: 2 as const, en: "Mid-Size", uz: "O'rta Kompaniya", ru: "Средняя" },
+      { value: 3 as const, en: "Enterprise", uz: "Yirik Korporatsiya", ru: "Корпорация" },
+    ],
+    regionLabel: {
+      en: "Job Market Region",
+      uz: "Mehnat Bozori Mintaqasi",
+      ru: "Регион рынка",
+    },
+    yearsLabel: {
+      en: "Years of Experience",
+      uz: "Tajriba (Yil)",
+      ru: "Опыт работы (лет)",
+    },
+    skillsLabel: {
+      en: "Select Key Skills",
+      uz: "Asosiy Ko'nikmalarni Tanlang",
+      ru: "Выберите ключевые навыки",
+    },
+    resultTitle: {
+      en: "Estimated Annual Salary",
+      uz: "Taxminiy Yillik Maosh",
+      ru: "Ожидаемая годовая зарплата",
+    },
+    rangeLabel: {
+      en: "Typical market range",
+      uz: "Odatiy bozor oralig'i",
+      ru: "Типичный диапазон рынка",
+    },
+    breakdown: {
+      tier: { en: "Seniority Level", uz: "Lavozim Darajasi", ru: "Грейд" },
+      region: { en: "Region Market", uz: "Mintaqa Bozori", ru: "Регион" },
+      size: { en: "Company Scale", uz: "Kompaniya Hajmi", ru: "Масштаб компании" },
+      years: { en: "Years Experience", uz: "Ish Tajribasi", ru: "Стаж (годы)" },
+      skills: { en: "Tech Skills Bonus", uz: "Texnik Ko'nikmalar", ru: "Надбавка за стек" },
+    },
+    specs: {
+      en: "Trained on 14,474 AI/Data jobs · Variance Explained (R²): 68.72% · Typical Error: ±$22.9k",
+      uz: "14 474 ta AI/Data vakansiyada o'qitilgan · Aniqlik (R²): 68.72% · O'rtacha farq: ±$22.9k",
+      ru: "Обучено на 14 474 вакансиях AI/Data · Точность (R²): 68.72% · Погрешность: ±$22.9k",
+    },
+  },
+  weather: {
+    whatTitle: {
+      en: "What this model does: Predicts whether it will rain based on 5 simple atmospheric readings — humidity, cloud cover, temperature, pressure, and wind.",
+      uz: "Bu model nima qiladi: Namlik, bulutlilik, harorat, bosim va shamol tezligiga qarab yomg'ir yog'ish ehtimolini bashorat qiladi.",
+      ru: "Что делает модель: Предсказывает вероятность дождя по 5 погодным показателям: влажности, облачности, температуре, давлению и ветру.",
+    },
+    presets: [
+      {
+        label: { en: "Stormy Evening", uz: "Yomg'irli Kech", ru: "Дождливый вечер" },
+        temp: 16,
+        hum: 88,
+        cloud: 85,
+        wind: 18,
+        press: 996,
+      },
+      {
+        label: { en: "Overcast & Humid", uz: "Bulutli va Nam", ru: "Пасмурно и влажно" },
+        temp: 20,
+        hum: 74,
+        cloud: 68,
+        wind: 10,
+        press: 1008,
+      },
+      {
+        label: { en: "Clear Sunny Day", uz: "Ochiq Quyoshli Kun", ru: "Ясный солнечный день" },
+        temp: 28,
+        hum: 35,
+        cloud: 15,
+        wind: 6,
+        press: 1022,
+      },
+    ],
+    humLabel: { en: "Humidity", uz: "Havo Namligi", ru: "Влажность" },
+    cloudLabel: { en: "Cloud Cover", uz: "Bulutlilik", ru: "Облачность" },
+    tempLabel: { en: "Temperature", uz: "Harorat", ru: "Температура" },
+    pressLabel: { en: "Air Pressure", uz: "Havo Bosimi", ru: "Давление" },
+    windLabel: { en: "Wind Speed", uz: "Shamol Tezligi", ru: "Скорость ветра" },
+    resultTitle: {
+      en: "Chance of Rain",
+      uz: "Yomg'ir Yog'ish Ehtimoli",
+      ru: "Вероятность дождя",
+    },
+    rainBadge: { en: "Rain Expected", uz: "Yomg'ir Kutilmoqda", ru: "Ожидается дождь" },
+    dryBadge: { en: "Likely Dry", uz: "Quruq Ob-Havo", ru: "Без осадков" },
+    specs: {
+      en: "Trained on 2,500 weather observations · Accuracy: 93.20% · Model: Logistic Regression",
+      uz: "2 500 ta ob-havo kuzatuvida o'qitilgan · Aniqlik: 93.20% · Model: Logistic Regression",
+      ru: "Обучено на 2 500 метеонаблюдениях · Точность: 93.20% · Модель: Logistic Regression",
+    },
+  },
+  sentiment: {
+    whatTitle: {
+      en: "What this model does: Compares how a simple keyword model (trained only on movie reviews) struggles with slang/neutral tweets, while an adapted RoBERTa transformer handles all 3 tones accurately.",
+      uz: "Bu model nima qiladi: Oddiy film taqrizlarida o'qitilgan model Twitter slengida qanday xato qilishini va moslashtirilgan RoBERTa modeli 3 xil kayfiyatni (Ijobiy / Neytral / Salbiy) qanday to'g'ri ajratishini ko'rsatadi.",
+      ru: "Что делает модель: Показывает разницу между базовой моделью (обученной на отзывах IMDb) и адаптированным трансформером RoBERTa на коротких твитах со сленгом.",
+    },
+    inputLabel: {
+      en: "Enter any short post, review, or tweet (English works best):",
+      uz: "Qisqa post, izoh yoki tweet yozing (ingliz tilida aniqroq ishlaydi):",
+      ru: "Введите короткий пост, отзыв или твит (лучше на английском):",
+    },
+    presets: [
+      {
+        label: {
+          en: "Neutral Update",
+          uz: "Neytral Xabar",
+          ru: "Нейтральный пост",
+        },
+        text: "Just landed in Astana for the exchange semester, grabbing coffee before the 9am lecture.",
+      },
+      {
+        label: {
+          en: "Slang Positive",
+          uz: "Slengli Ijobiy",
+          ru: "Позитив со сленгом",
+        },
+        text: "ngl this containerized ArcFace setup runs crazy fast on the VM, zero lag!! 🔥",
+      },
+      {
+        label: {
+          en: "Mixed Critique",
+          uz: "Aralash Tanqid",
+          ru: "Смешанный отзыв",
+        },
+        text: "UI looks clean tbh, though export crashed twice when uploading larger spreadsheets.",
+      },
+      {
+        label: {
+          en: "Strong Negative",
+          uz: "Keskin Salbiy",
+          ru: "Резкий негатив",
+        },
+        text: "Worst outage this week — login broke again and support never replied.",
+      },
+    ],
+    stage1Title: {
+      en: "1. Basic Baseline (No Neutral Class)",
+      uz: "1. Oddiy Model (Neytral sinf yo'q)",
+      ru: "1. Базовая модель (без нейтрального класса)",
+    },
+    stage2Title: {
+      en: "2. Threshold-Calibrated Baseline",
+      uz: "2. Chegarasi Sozlangan Model",
+      ru: "2. Модель с порогом уверенности",
+    },
+    stage3Title: {
+      en: "3. Adapted RoBERTa Transformer (Best)",
+      uz: "3. Moslashtirilgan RoBERTa (Eng Aniq)",
+      ru: "3. Адаптированная RoBERTa (Лучшая)",
+    },
+    tones: {
+      Positive: { en: "Positive", uz: "Ijobiy", ru: "Позитивный" },
+      Neutral: { en: "Neutral", uz: "Neytral", ru: "Нейтральный" },
+      Negative: { en: "Negative", uz: "Salbiy", ru: "Негативный" },
+    },
+    specs: {
+      en: "35,000 IMDb reviews → 1,740 tweets · Macro-F1 improved from 0.435 → 0.611 → 0.718",
+      uz: "35 000 ta IMDb taqrizi → 1 740 ta tweet · Macro-F1 natijasi: 0.435 → 0.611 → 0.718",
+      ru: "35 000 отзывов IMDb → 1 740 твитов · Рост Macro-F1: 0.435 → 0.611 → 0.718",
+    },
+  },
+} as const;
 
 export function MlLabPlayground() {
-  const { t, locale } = useLanguage();
+  const { locale } = useLanguage();
   const [activeModel, setActiveModel] = useState<SimulatorTab>("loan");
+
+  const tr = (obj: LocalizedText) => obj[locale];
 
   // 1. Bank Loan Approval State (REPORT.md: n=4,353, Acc=96.90%, McFadden R²=0.6154)
   const [incomeK, setIncomeK] = useState(115);
@@ -67,11 +477,11 @@ export function MlLabPlayground() {
     const zCd = hasCdAccount ? (1 - 0.0475) / 0.213 : (0 - 0.0475) / 0.213;
 
     const contributions = [
-      { name: "Income (+2.361)", delta: 2.361 * zIncome },
-      { name: "Education (+1.257)", delta: 1.257 * zEdu },
-      { name: "CD Account (+0.798)", delta: 0.798 * zCd },
-      { name: "CCAvg Spend (+0.689)", delta: 0.689 * zCc },
-      { name: "Family Size (+0.605)", delta: 0.605 * zFam },
+      { key: "income" as const, delta: 2.361 * zIncome },
+      { key: "edu" as const, delta: 1.257 * zEdu },
+      { key: "cd" as const, delta: 0.798 * zCd },
+      { key: "cc" as const, delta: 0.689 * zCc },
+      { key: "fam" as const, delta: 0.605 * zFam },
     ];
 
     const intercept = -3.85;
@@ -83,7 +493,6 @@ export function MlLabPlayground() {
       prob,
       cutoff,
       approved: prob >= cutoff,
-      logit,
       contributions,
     };
   }, [
@@ -152,11 +561,11 @@ export function MlLabPlayground() {
       low: Math.max(32519, predicted - mae),
       high: Math.min(273657, predicted + mae),
       breakdown: [
-        { label: "Seniority (+$28,970/tier)", usd: tierPart },
-        { label: "Region Labor Market", usd: regPart },
-        { label: "Company Scale (+$11,700/tier)", usd: sizePart },
-        { label: "Years Experience (+$1,822/yr)", usd: yearsPart },
-        { label: "Skills & Poly Interaction", usd: skillsPart + polySynergy },
+        { key: "tier" as const, usd: tierPart },
+        { key: "region" as const, usd: regPart },
+        { key: "size" as const, usd: sizePart },
+        { key: "years" as const, usd: yearsPart },
+        { key: "skills" as const, usd: skillsPart + polySynergy },
       ],
     };
   }, [expTier, companyTier, yearsExp, region, selectedSkills]);
@@ -175,28 +584,31 @@ export function MlLabPlayground() {
     const zWind = (windSpeed - 9.91) / 5.78;
     const zPress = (pressureHpa - 1014.31) / 20.2;
 
+    const humDelta = 1.88 * zHum;
+    const cloudDelta = 1.74 * zCloud;
+    const tempDelta = -0.86 * zTemp;
+    const pressDelta = -0.64 * zPress;
+    const windDelta = 0.22 * zWind;
+
     const logit =
-      -2.65 +
-      1.88 * zHum +
-      1.74 * zCloud -
-      0.86 * zTemp -
-      0.64 * zPress +
-      0.22 * zWind;
+      -2.65 + humDelta + cloudDelta + tempDelta + pressDelta + windDelta;
     const prob = sigmoid(logit);
     return {
       prob,
-      zScores: [
-        { name: "Humidity", z: zHum },
-        { name: "Cloud_Cover", z: zCloud },
-        { name: "Temperature", z: zTemp },
-        { name: "Pressure", z: zPress },
-        { name: "Wind_Speed", z: zWind },
+      factors: [
+        { key: "hum" as const, delta: humDelta, reading: `${humidity}%` },
+        { key: "cloud" as const, delta: cloudDelta, reading: `${cloudCover}%` },
+        { key: "temp" as const, delta: tempDelta, reading: `${tempC}°C` },
+        { key: "press" as const, delta: pressDelta, reading: `${pressureHpa} hPa` },
+        { key: "wind" as const, delta: windDelta, reading: `${windSpeed} km/h` },
       ],
     };
   }, [tempC, humidity, cloudCover, windSpeed, pressureHpa]);
 
   // 4. Domain-Shift Sentiment Analyzer
-  const [tweetText, setTweetText] = useState(SENTIMENT_PRESETS[0].text);
+  const [tweetText, setTweetText] = useState<string>(
+    LAB_COPY.sentiment.presets[0].text
+  );
 
   const sentimentComparison = useMemo(() => {
     const lower = tweetText.toLowerCase();
@@ -225,15 +637,6 @@ export function MlLabPlayground() {
       "error",
       "fail",
     ];
-    const slangOrContrast = [
-      "ngl",
-      "tbh",
-      "though",
-      "but",
-      "coffee",
-      "lecture",
-      "landed",
-    ];
 
     let posHits = 0;
     let negHits = 0;
@@ -242,14 +645,13 @@ export function MlLabPlayground() {
     if (lower.includes("zero lag")) negHits = Math.max(0, negHits - 1);
 
     const hasContrast = lower.includes("though") || lower.includes("but");
-    const slangHits = slangOrContrast.filter((w) => lower.includes(w)).length;
-
     const rawMargin = (posHits - negHits) * 0.9 - 0.15;
     const s1Pos = sigmoid(rawMargin);
-    const s1Pred = s1Pos >= 0.5 ? "Positive" : "Negative";
+    const s1Pred: "Positive" | "Negative" =
+      s1Pos >= 0.5 ? "Positive" : "Negative";
 
     const marginAbs = Math.abs(s1Pos - 0.5);
-    const s2Pred =
+    const s2Pred: "Positive" | "Neutral" | "Negative" =
       marginAbs < 0.22 ? "Neutral" : s1Pos > 0.5 ? "Positive" : "Negative";
 
     let rNeg = 0.15;
@@ -264,17 +666,13 @@ export function MlLabPlayground() {
       rNeg = 0.86;
       rNeu = 0.1;
       rPos = 0.04;
-    } else if (hasContrast && posHits > 0 && negHits > 0) {
-      rNeu = 0.56;
-      rNeg = 0.26;
-      rPos = 0.18;
-    } else if (slangHits > 0 && posHits === 0 && negHits === 0) {
-      rNeu = 0.82;
-      rPos = 0.11;
-      rNeg = 0.07;
+    } else if (posHits > 0 && negHits > 0) {
+      rNeg = hasContrast ? 0.54 : 0.4;
+      rNeu = 0.34;
+      rPos = 1 - rNeg - rNeu;
     }
 
-    const rPred =
+    const rPred: "Positive" | "Neutral" | "Negative" =
       rPos >= rNeu && rPos >= rNeg
         ? "Positive"
         : rNeg >= rNeu
@@ -282,42 +680,11 @@ export function MlLabPlayground() {
           : "Neutral";
 
     return {
-      stage1: {
-        title: "Stage 1 · Zero-Shot IMDb TF-IDF + LogReg",
-        f1: "0.435 Macro-F1",
-        prediction: s1Pred,
-        note: "Binary IMDb source lacks Neutral class (5–6★ excluded); forces polar label.",
-        probs: {
-          Negative: Math.round((1 - s1Pos) * 100),
-          Neutral: 0,
-          Positive: Math.round(s1Pos * 100),
-        },
-      },
-      stage2: {
-        title: "Stage 2 · Neutral-Threshold Linear SVM/LR",
-        f1: "0.611 Macro-F1",
-        prediction: s2Pred,
-        note: "Confidence band [0.28, 0.72] recovers Neutral tweets without target labels.",
-        probs:
-          s2Pred === "Neutral"
-            ? { Negative: 22, Neutral: 56, Positive: 22 }
-            : {
-                Negative: Math.round((1 - s1Pos) * 85),
-                Neutral: 15,
-                Positive: Math.round(s1Pos * 85),
-              },
-      },
-      stage3: {
-        title: "Stage 3 · K-Shot Domain-Adapted RoBERTa",
-        f1: "0.718 Macro-F1",
-        prediction: rPred,
-        note: "Contextual subword attention adapts to slang ('ngl', 'tbh'), brevity & mixed clauses.",
-        probs: {
-          Negative: Math.round(rNeg * 100),
-          Neutral: Math.round(rNeu * 100),
-          Positive: Math.round(rPos * 100),
-        },
-      },
+      s1Pred,
+      s1Pos,
+      s2Pred,
+      rPred,
+      rScores: { Positive: rPos, Neutral: rNeu, Negative: rNeg },
     };
   }, [tweetText]);
 
@@ -327,103 +694,59 @@ export function MlLabPlayground() {
     );
   };
 
-  const modelTabs: {
+  const tabs: {
     id: SimulatorTab;
-    title: string;
-    metric: string;
+    label: string;
     icon: React.ComponentType<{ className?: string }>;
   }[] = [
-    {
-      id: "loan",
-      title:
-        locale === "uz"
-          ? "1. Bank Krediti Logit"
-          : locale === "ru"
-            ? "1. Кредитный Скоринг"
-            : "1. Bank Loan Logit",
-      metric: "96.90% Acc",
-      icon: Landmark,
-    },
-    {
-      id: "salary",
-      title:
-        locale === "uz"
-          ? "2. AI Maosh OLS/Poly"
-          : locale === "ru"
-            ? "2. Оценка AI-зарплат"
-            : "2. AI Job Salary OLS",
-      metric: "R² = 68.72%",
-      icon: Briefcase,
-    },
-    {
-      id: "weather",
-      title:
-        locale === "uz"
-          ? "3. Ob-havo Prognozi"
-          : locale === "ru"
-            ? "3. Прогноз Осадков"
-            : "3. Rain Forecast",
-      metric: "93.20% Acc",
-      icon: CloudRain,
-    },
-    {
-      id: "sentiment",
-      title:
-        locale === "uz"
-          ? "4. IMDb → Tweet NLP"
-          : locale === "ru"
-            ? "4. Доменный Сдвиг NLP"
-            : "4. Domain-Shift NLP",
-      metric: "0.718 F1",
-      icon: MessageSquareText,
-    },
+    { id: "loan", label: tr(LAB_COPY.tabs.loan), icon: Landmark },
+    { id: "salary", label: tr(LAB_COPY.tabs.salary), icon: Briefcase },
+    { id: "weather", label: tr(LAB_COPY.tabs.weather), icon: CloudRain },
+    { id: "sentiment", label: tr(LAB_COPY.tabs.sentiment), icon: MessageSquareText },
   ];
 
-  return (
-    <div className="ambient-grid min-h-dvh">
-      <Navbar isSubpage />
+  const toneBadgeClass = (tone: "Positive" | "Neutral" | "Negative") =>
+    tone === "Positive"
+      ? "badge-emerald"
+      : tone === "Negative"
+        ? "badge-danger"
+        : "badge-amber";
 
-      <main className="mx-auto max-w-6xl px-4 pt-8 pb-16">
+  return (
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <Navbar />
+      <CommandPalette />
+
+      <main className="mx-auto max-w-6xl px-4 pb-20 pt-28">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="space-y-2.5">
-            <div className="badge-emerald inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono text-xs font-semibold">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t.lab.badge}
-            </div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-4xl">
-              {t.lab.title}
-            </h1>
-            <p className="max-w-3xl text-sm text-[var(--text-muted)] sm:text-base">
-              {t.lab.subtitle}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)]"
+              className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-sapphire hover:underline"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              {t.lab.backHome}
+              {tr(LAB_COPY.back)}
             </Link>
-            <a
-              href="https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs"
-            >
-              <Github className="h-3.5 w-3.5" />
-              {t.lab.viewRepo}
-            </a>
+            <div className="badge-emerald inline-flex items-center gap-2 rounded-full px-3 py-1 font-mono text-[11px] font-semibold">
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>{tr(LAB_COPY.badge)}</span>
+            </div>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {tr(LAB_COPY.title)}
+            </h1>
+            <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)]">
+              {tr(LAB_COPY.subtitle)}
+            </p>
           </div>
         </div>
 
+        {/* Model Selector */}
         <div
           role="tablist"
           aria-label="Interactive ML Models"
-          className="mb-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4"
+          className="mb-8 grid grid-cols-2 gap-2.5 sm:grid-cols-4"
         >
-          {modelTabs.map((tab) => {
+          {tabs.map((tab) => {
             const Icon = tab.icon;
             const selected = activeModel === tab.id;
             return (
@@ -433,367 +756,406 @@ export function MlLabPlayground() {
                 type="button"
                 aria-selected={selected}
                 onClick={() => setActiveModel(tab.id)}
-                className={`flex items-center justify-between rounded-xl border p-3.5 text-left transition ${
+                className={`flex items-center justify-center gap-2 rounded-xl border px-3.5 py-3 text-xs font-bold transition sm:text-sm ${
                   selected
-                    ? "border-[var(--accent-emerald)] bg-[var(--accent-emerald-soft)] shadow-xs"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-card)] hover:border-[var(--border-strong)]"
+                    ? "bg-gradient-accent border-transparent text-white shadow-sm"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[var(--accent-sapphire)]"
                 }`}
               >
-                <span className="flex items-center gap-2.5 text-sm font-bold text-[var(--text-primary)]">
-                  <Icon className="h-4 w-4 text-accent-sapphire" />
-                  {tab.title}
-                </span>
-                <span className="badge-emerald rounded px-2 py-0.5 font-mono text-[11px] font-bold">
-                  {tab.metric}
-                </span>
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{tab.label}</span>
               </button>
             );
           })}
         </div>
 
-        {/* MODEL 1: BANK LOAN APPROVAL */}
+        {/* 1. BANK LOAN SIMULATOR */}
         {activeModel === "loan" ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <SpotlightCard className="space-y-4 p-6 lg:col-span-6">
-              <div className="border-b border-[var(--border-subtle)] pb-3">
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                  Personal Loan Propensity Controls
-                </h2>
-                <p className="font-mono text-xs text-[var(--text-muted)]">
-                  n = 4,353 cleaned rows · Age/Experience r=0.994 pruned
+          <div className="space-y-5">
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                <p className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-sapphire" />
+                  <span>{tr(LAB_COPY.loan.whatTitle)}</span>
                 </p>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.presetsLabel)}
+                  </span>
+                  {LAB_COPY.loan.presets.map((preset) => (
+                    <button
+                      key={preset.label.en}
+                      type="button"
+                      onClick={() => {
+                        setIncomeK(preset.income);
+                        setEducationTier(preset.edu);
+                        setCcAvgK(preset.cc);
+                        setFamilySize(preset.fam);
+                        setHasCdAccount(preset.cd);
+                      }}
+                      className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
+                    >
+                      {tr(preset.label)}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </SpotlightCard>
 
-              <div className="space-y-4 text-xs">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <SpotlightCard className="space-y-5 p-6 lg:col-span-6">
                 <div>
-                  <div className="mb-1 flex justify-between font-semibold">
-                    <span>Annual Income (USD)</span>
-                    <span className="font-mono font-bold text-accent-sapphire">
-                      ${incomeK},000
+                  <div className="mb-1.5 flex justify-between text-xs font-semibold">
+                    <span>{tr(LAB_COPY.loan.incomeLabel)}</span>
+                    <span className="font-mono font-bold text-accent-emerald">
+                      ${incomeK},000 / yr
                     </span>
                   </div>
                   <input
                     type="range"
-                    min={12}
-                    max={185}
+                    min={10}
+                    max={220}
+                    step={5}
                     value={incomeK}
                     onChange={(e) => setIncomeK(Number(e.target.value))}
-                    className="w-full"
+                    className="w-full accent-[var(--accent-sapphire)]"
                   />
                 </div>
 
                 <div>
-                  <div className="mb-1 flex justify-between font-semibold">
-                    <span>Monthly Credit Card Avg (CCAvg)</span>
-                    <span className="font-mono font-bold text-accent-sapphire">
-                      ${ccAvgK.toFixed(1)}k / mo
-                    </span>
+                  <div className="mb-1.5 text-xs font-semibold">
+                    {tr(LAB_COPY.loan.eduLabel)}
                   </div>
-                  <input
-                    type="range"
-                    min={0.1}
-                    max={5.2}
-                    step={0.1}
-                    value={ccAvgK}
-                    onChange={(e) => setCcAvgK(Number(e.target.value))}
-                    className="w-full"
-                  />
-                </div>
-
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <span className="mb-1.5 block font-semibold">
-                      Education Level
-                    </span>
-                    <div className="flex gap-1.5">
-                      {([1, 2, 3] as const).map((lvl) => (
-                        <button
-                          key={lvl}
-                          type="button"
-                          onClick={() => setEducationTier(lvl)}
-                          className={`flex-1 rounded-lg border py-1.5 font-mono font-semibold ${
-                            educationTier === lvl
-                              ? "badge-sapphire"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
-                          }`}
-                        >
-                          {lvl === 1 ? "BSc" : lvl === 2 ? "MSc" : "PhD"}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <span className="mb-1.5 block font-semibold">
-                      Family Size
-                    </span>
-                    <div className="flex gap-1.5">
-                      {[1, 2, 3, 4].map((f) => (
-                        <button
-                          key={f}
-                          type="button"
-                          onClick={() => setFamilySize(f)}
-                          className={`flex-1 rounded-lg border py-1.5 font-mono font-semibold ${
-                            familySize === f
-                              ? "badge-sapphire"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
-                          }`}
-                        >
-                          {f}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <label className="inline-flex cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={hasCdAccount}
-                      onChange={(e) => setHasCdAccount(e.target.checked)}
-                      className="h-4 w-4"
-                    />
-                    <span className="font-medium text-[var(--text-secondary)]">
-                      Certificate of Deposit (CD Account)
-                    </span>
-                  </label>
-
-                  <label className="inline-flex cursor-pointer items-center gap-2">
-                    <input
-                      type="checkbox"
-                      checked={balancedThreshold}
-                      onChange={(e) => setBalancedThreshold(e.target.checked)}
-                      className="h-4 w-4"
-                    />
-                    <span className="font-mono text-[var(--text-muted)]">
-                      Recall Cutoff (0.25)
-                    </span>
-                  </label>
-                </div>
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-mono text-xs text-[var(--text-muted)]">
-                      Predicted Acceptance Probability
-                    </div>
-                    <div className="font-mono text-4xl font-extrabold text-gradient-accent">
-                      {(loanInference.prob * 100).toFixed(1)}%
-                    </div>
-                  </div>
-                  <span
-                    className={`rounded-xl px-3.5 py-1.5 font-mono text-xs font-bold ${
-                      loanInference.approved ? "badge-emerald" : "badge-amber"
-                    }`}
-                  >
-                    {loanInference.approved
-                      ? `APPROVE (>= ${loanInference.cutoff})`
-                      : `DECLINE (< ${loanInference.cutoff})`}
-                  </span>
-                </div>
-
-                <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                  <div
-                    className="h-full bg-gradient-accent transition-all duration-200"
-                    style={{
-                      width: `${Math.min(100, loanInference.prob * 100)}%`,
-                    }}
-                  />
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <div className="font-mono text-xs font-bold text-[var(--text-muted)]">
-                    Standardized Log-Odds Contributions (statsmodels.Logit)
-                  </div>
-                  {loanInference.contributions.map((c) => {
-                    const pct = Math.min(100, Math.abs(c.delta) * 18);
-                    const pos = c.delta >= 0;
-                    return (
-                      <div key={c.name} className="space-y-1 text-xs">
-                        <div className="flex justify-between font-mono">
-                          <span>{c.name}</span>
-                          <span
-                            className={
-                              pos
-                                ? "font-bold text-accent-emerald"
-                                : "font-bold text-accent-amber"
-                            }
-                          >
-                            {pos ? "+" : ""}
-                            {c.delta.toFixed(2)}
-                          </span>
-                        </div>
-                        <div className="h-1.5 w-full rounded-full bg-[var(--bg-elevated)]">
-                          <div
-                            className={`h-full rounded-full ${
-                              pos
-                                ? "bg-[var(--accent-emerald)]"
-                                : "bg-[var(--accent-amber)]"
-                            }`}
-                            style={{ width: `${pct}%` }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
-                <span className="font-mono text-[var(--text-muted)]">
-                  Test Matrix (n=871): [[813, 9], [18, 31]] · Pseudo R² = 0.6154
-                </span>
-                <div className="flex gap-2.5">
-                  <a
-                    href={`${ML_REPO_BASE}/03-classification-and-regression/bank-loan-approval/REPORT.md`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-bold text-accent-sapphire hover:underline"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {t.lab.openReport}
-                  </a>
-                  <a
-                    href={`${ML_REPO_BASE}/03-classification-and-regression/bank-loan-approval/Logistic_Bankloan.ipynb`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-bold text-accent-emerald hover:underline"
-                  >
-                    <FileSpreadsheet className="h-3.5 w-3.5" />
-                    {t.lab.openNotebook}
-                  </a>
-                </div>
-              </div>
-            </SpotlightCard>
-          </div>
-        ) : null}
-
-        {/* MODEL 2: AI JOB MARKET COMPENSATION */}
-        {activeModel === "salary" ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <SpotlightCard className="space-y-4 p-6 lg:col-span-6">
-              <div className="border-b border-[var(--border-subtle)] pb-3">
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                  Global AI Compensation Inputs
-                </h2>
-                <p className="font-mono text-xs text-[var(--text-muted)]">
-                  14,474 FX-normalized postings · 36 features · Degree-2 Poly
-                </p>
-              </div>
-
-              <div className="space-y-4 text-xs">
-                <div>
-                  <span className="mb-1.5 block font-semibold">
-                    Seniority Tier (+$28,970/tier OLS, t = 47.58)
-                  </span>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {(
-                      [
-                        { v: 1, l: "EN · Entry" },
-                        { v: 2, l: "MI · Mid" },
-                        { v: 3, l: "SE · Senior" },
-                        { v: 4, l: "EX · Exec" },
-                      ] as const
-                    ).map((tier) => (
+                  <div className="grid grid-cols-3 gap-2">
+                    {LAB_COPY.loan.eduOptions.map((edu) => (
                       <button
-                        key={tier.v}
+                        key={edu.value}
                         type="button"
-                        onClick={() => setExpTier(tier.v)}
-                        className={`rounded-lg border py-2 font-mono font-semibold ${
-                          expTier === tier.v
-                            ? "badge-sapphire"
-                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+                        onClick={() => setEducationTier(edu.value)}
+                        className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
+                          educationTier === edu.value
+                            ? "bg-gradient-accent border-transparent text-white"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                         }`}
                       >
-                        {tier.l}
+                        {tr(edu)}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
-                    <span className="mb-1.5 block font-semibold">
-                      Company Size (+$11,700/tier)
+                    <div className="mb-1.5 flex justify-between text-xs font-semibold">
+                      <span>{tr(LAB_COPY.loan.ccLabel)}</span>
+                      <span className="font-mono font-bold text-accent-sapphire">
+                        ${ccAvgK.toFixed(1)}k
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={10}
+                      step={0.2}
+                      value={ccAvgK}
+                      onChange={(e) => setCcAvgK(Number(e.target.value))}
+                      className="w-full accent-[var(--accent-sapphire)]"
+                    />
+                  </div>
+                  <div>
+                    <div className="mb-1.5 flex justify-between text-xs font-semibold">
+                      <span>{tr(LAB_COPY.loan.famLabel)}</span>
+                      <span className="font-mono font-bold text-accent-sapphire">
+                        {familySize}
+                      </span>
+                    </div>
+                    <input
+                      type="range"
+                      min={1}
+                      max={4}
+                      step={1}
+                      value={familySize}
+                      onChange={(e) => setFamilySize(Number(e.target.value))}
+                      className="w-full accent-[var(--accent-sapphire)]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => setHasCdAccount((prev) => !prev)}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+                      hasCdAccount
+                        ? "badge-emerald"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {tr(LAB_COPY.loan.cdLabel)}{" "}
+                    <strong>
+                      {hasCdAccount
+                        ? tr(LAB_COPY.loan.yes)
+                        : tr(LAB_COPY.loan.no)}
+                    </strong>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setBalancedThreshold((prev) => !prev)}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+                      balancedThreshold
+                        ? "badge-sapphire"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+                    }`}
+                  >
+                    {tr(LAB_COPY.loan.strictModeLabel)}:{" "}
+                    <strong>
+                      {balancedThreshold
+                        ? tr(LAB_COPY.loan.flexiblePolicy)
+                        : tr(LAB_COPY.loan.standardPolicy)}
+                    </strong>
+                  </button>
+                </div>
+              </SpotlightCard>
+
+              <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-6">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-muted)]">
+                      {tr(LAB_COPY.loan.resultTitle)}
                     </span>
-                    <div className="flex gap-1.5">
-                      {(
-                        [
-                          { v: 1, l: "Small" },
-                          { v: 2, l: "Med" },
-                          { v: 3, l: "Large" },
-                        ] as const
-                      ).map((sz) => (
+                    <span
+                      className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${
+                        loanInference.approved ? "badge-emerald" : "badge-amber"
+                      }`}
+                    >
+                      {loanInference.approved
+                        ? tr(LAB_COPY.loan.approvedBadge)
+                        : tr(LAB_COPY.loan.declinedBadge)}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 font-mono text-5xl font-extrabold text-[var(--text-primary)]">
+                    {(loanInference.prob * 100).toFixed(1)}%
+                  </div>
+
+                  <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                    <div
+                      className="h-full rounded-full bg-gradient-accent transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, loanInference.prob * 100)}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-6 space-y-2.5">
+                    <div className="flex items-center justify-between text-xs font-bold text-[var(--text-secondary)]">
+                      <span>{tr(LAB_COPY.whyTitle)}</span>
+                      <span className="font-mono text-[10.5px] font-normal text-[var(--text-muted)]">
+                        {tr(LAB_COPY.positiveFactor)} / {tr(LAB_COPY.negativeFactor)}
+                      </span>
+                    </div>
+                    {loanInference.contributions.map((c) => {
+                      const pct = Math.min(100, Math.abs(c.delta) * 24);
+                      const isPos = c.delta >= 0;
+                      return (
+                        <div key={c.key} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-[var(--text-secondary)]">
+                              {tr(LAB_COPY.loan.factors[c.key])}
+                            </span>
+                            <span
+                              className={`inline-flex items-center gap-1 font-mono text-[11px] font-bold ${
+                                isPos
+                                  ? "text-accent-emerald"
+                                  : "text-accent-amber"
+                              }`}
+                            >
+                              {isPos ? (
+                                <TrendingUp className="h-3 w-3" />
+                              ) : (
+                                <TrendingDown className="h-3 w-3" />
+                              )}
+                              {isPos ? "+" : ""}
+                              {c.delta.toFixed(1)}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                            <div
+                              className={`h-full rounded-full transition-all ${
+                                isPos
+                                  ? "bg-[var(--accent-emerald)]"
+                                  : "bg-[var(--accent-amber)]"
+                              }`}
+                              style={{ width: `${Math.max(8, pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.loan.specs)}
+                  </span>
+                  <div className="flex gap-3 font-mono text-[11px] font-semibold">
+                    <a
+                      href={`${ML_REPO_BASE}/02_bank_loan_approval_logistic_regression/REPORT.md`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-accent-sapphire hover:underline"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {tr(LAB_COPY.readReport)}
+                    </a>
+                    <a
+                      href={`${ML_REPO_BASE}/02_bank_loan_approval_logistic_regression/notebook.ipynb`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:underline"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      {tr(LAB_COPY.openNotebook)}
+                    </a>
+                  </div>
+                </div>
+              </SpotlightCard>
+            </div>
+          </div>
+        ) : null}
+
+        {/* 2. AI SALARY SIMULATOR */}
+        {activeModel === "salary" ? (
+          <div className="space-y-5">
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                <p className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-sapphire" />
+                  <span>{tr(LAB_COPY.salary.whatTitle)}</span>
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.presetsLabel)}
+                  </span>
+                  {LAB_COPY.salary.presets.map((preset) => (
+                    <button
+                      key={preset.label.en}
+                      type="button"
+                      onClick={() => {
+                        setExpTier(preset.exp);
+                        setCompanyTier(preset.size);
+                        setYearsExp(preset.years);
+                        setRegion(preset.reg);
+                        setSelectedSkills([...preset.skills]);
+                      }}
+                      className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
+                    >
+                      {tr(preset.label)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </SpotlightCard>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <SpotlightCard className="space-y-5 p-6 lg:col-span-6">
+                <div>
+                  <div className="mb-1.5 text-xs font-semibold">
+                    {tr(LAB_COPY.salary.seniorityLabel)}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {LAB_COPY.salary.seniorityOptions.map((lvl) => (
+                      <button
+                        key={lvl.value}
+                        type="button"
+                        onClick={() => setExpTier(lvl.value)}
+                        className={`rounded-lg border px-2.5 py-2 text-xs font-semibold transition ${
+                          expTier === lvl.value
+                            ? "bg-gradient-accent border-transparent text-white"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
+                        }`}
+                      >
+                        {tr(lvl)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <div className="mb-1.5 text-xs font-semibold">
+                      {tr(LAB_COPY.salary.companyLabel)}
+                    </div>
+                    <div className="grid grid-cols-3 gap-1.5">
+                      {LAB_COPY.salary.companyOptions.map((sz) => (
                         <button
-                          key={sz.v}
+                          key={sz.value}
                           type="button"
-                          onClick={() => setCompanyTier(sz.v)}
-                          className={`flex-1 rounded-lg border py-1.5 font-mono font-semibold ${
-                            companyTier === sz.v
-                              ? "badge-sapphire"
-                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
+                          onClick={() => setCompanyTier(sz.value)}
+                          className={`rounded-lg border px-2 py-2 text-[11px] font-semibold transition ${
+                            companyTier === sz.value
+                              ? "bg-gradient-accent border-transparent text-white"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                           }`}
                         >
-                          {sz.l}
+                          {tr(sz)}
                         </button>
                       ))}
                     </div>
                   </div>
 
                   <div>
-                    <span className="mb-1.5 block font-semibold">
-                      Macro-Region
-                    </span>
+                    <div className="mb-1.5 text-xs font-semibold">
+                      {tr(LAB_COPY.salary.regionLabel)}
+                    </div>
                     <select
                       value={region}
                       onChange={(e) =>
                         setRegion(e.target.value as typeof region)
                       }
-                      aria-label="Macro-Region"
-                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5 font-mono text-xs text-[var(--text-primary)]"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--accent-sapphire)] focus:outline-none"
                     >
                       <option value="North America">North America</option>
                       <option value="Europe">Europe</option>
                       <option value="Oceania">Oceania</option>
-                      <option value="Asia">Asia (Baseline)</option>
+                      <option value="Asia">Asia</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <div className="mb-1 flex justify-between font-semibold">
-                    <span>Years of Experience (+$1,822/yr)</span>
-                    <span className="font-mono font-bold text-accent-sapphire">
-                      {yearsExp} yrs
+                  <div className="mb-1.5 flex justify-between text-xs font-semibold">
+                    <span>{tr(LAB_COPY.salary.yearsLabel)}</span>
+                    <span className="font-mono font-bold text-accent-emerald">
+                      {yearsExp} yr
                     </span>
                   </div>
                   <input
                     type="range"
                     min={0}
-                    max={18}
+                    max={15}
+                    step={1}
                     value={yearsExp}
                     onChange={(e) => setYearsExp(Number(e.target.value))}
-                    className="w-full"
+                    className="w-full accent-[var(--accent-sapphire)]"
                   />
                 </div>
 
                 <div>
-                  <span className="mb-1.5 block font-semibold">
-                    Multi-Hot Technical Skills (AWS, Tableau, TensorFlow p &lt; 0.05)
-                  </span>
+                  <div className="mb-2 text-xs font-semibold">
+                    {tr(LAB_COPY.salary.skillsLabel)}
+                  </div>
                   <div className="flex flex-wrap gap-1.5">
                     {[
                       "Python",
                       "SQL",
                       "AWS",
                       "TensorFlow",
+                      "PyTorch",
                       "Tableau",
                       "Kubernetes",
-                      "PyTorch",
                     ].map((sk) => {
                       const active = selectedSkills.includes(sk);
                       return (
@@ -801,360 +1163,444 @@ export function MlLabPlayground() {
                           key={sk}
                           type="button"
                           onClick={() => toggleSkill(sk)}
-                          className={`rounded-md border px-2.5 py-1 font-mono font-semibold ${
+                          className={`rounded-lg border px-2.5 py-1.5 font-mono text-xs font-semibold transition ${
                             active
                               ? "badge-emerald"
                               : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
                           }`}
                         >
+                          {active ? "✓ " : "+ "}
                           {sk}
                         </button>
                       );
                     })}
                   </div>
                 </div>
-              </div>
-            </SpotlightCard>
+              </SpotlightCard>
 
-            <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-6">
-              <div className="space-y-4">
+              <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-6">
                 <div>
-                  <div className="font-mono text-xs text-[var(--text-muted)]">
-                    Estimated Annual Compensation (USD)
-                  </div>
-                  <div className="mt-1 font-mono text-4xl font-extrabold text-gradient-accent">
-                    ${salaryInference.predicted.toLocaleString("en-US")}
-                  </div>
-                  <div className="mt-1 font-mono text-xs text-[var(--text-secondary)]">
-                    Test MAE Interval (±$22,927):{" "}
-                    <span className="font-bold text-accent-emerald">
-                      ${salaryInference.low.toLocaleString("en-US")} – $
-                      {salaryInference.high.toLocaleString("en-US")}
+                  <span className="text-xs font-semibold text-[var(--text-muted)]">
+                    {tr(LAB_COPY.salary.resultTitle)}
+                  </span>
+                  <div className="mt-2 font-mono text-5xl font-extrabold text-[var(--text-primary)]">
+                    ${salaryInference.predicted.toLocaleString()}
+                    <span className="text-lg font-normal text-[var(--text-muted)]">
+                      /yr
                     </span>
                   </div>
-                </div>
+                  <p className="mt-2 font-mono text-xs text-accent-sapphire">
+                    {tr(LAB_COPY.salary.rangeLabel)}: $
+                    {salaryInference.low.toLocaleString()} – $
+                    {salaryInference.high.toLocaleString()}
+                  </p>
 
-                <div className="space-y-2 pt-2">
-                  <div className="font-mono text-xs font-bold text-[var(--text-muted)]">
-                    Econometric Partial Dollar Drivers (statsmodels.OLS)
-                  </div>
-                  {salaryInference.breakdown.map((b) => (
-                    <div
-                      key={b.label}
-                      className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs"
-                    >
-                      <span className="text-[var(--text-secondary)]">
-                        {b.label}
-                      </span>
-                      <span className="font-mono font-bold text-accent-sapphire">
-                        +${b.usd.toLocaleString("en-US")}
-                      </span>
+                  <div className="mt-6 space-y-2.5">
+                    <div className="text-xs font-bold text-[var(--text-secondary)]">
+                      {tr(LAB_COPY.whyTitle)}
                     </div>
-                  ))}
+                    {salaryInference.breakdown.map((b) => {
+                      const pct = Math.min(100, (b.usd / 90000) * 100);
+                      return (
+                        <div key={b.key} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-[var(--text-secondary)]">
+                              {tr(LAB_COPY.salary.breakdown[b.key])}
+                            </span>
+                            <span className="font-mono font-bold text-accent-emerald">
+                              +${b.usd.toLocaleString()}
+                            </span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                            <div
+                              className="h-full rounded-full bg-[var(--accent-emerald)] transition-all"
+                              style={{ width: `${Math.max(4, pct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
-                <span className="font-mono text-[var(--text-muted)]">
-                  Poly (deg=2) Test R² = 68.72% · OLS F = 828.0
-                </span>
-                <div className="flex gap-2.5">
-                  <a
-                    href={`${ML_REPO_BASE}/03-classification-and-regression/ai-job-market-analysis/REPORT.md`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-bold text-accent-sapphire hover:underline"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {t.lab.openReport}
-                  </a>
-                  <a
-                    href={`${ML_REPO_BASE}/03-classification-and-regression/ai-job-market-analysis/hire_data.ipynb`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-bold text-accent-emerald hover:underline"
-                  >
-                    <FileSpreadsheet className="h-3.5 w-3.5" />
-                    {t.lab.openNotebook}
-                  </a>
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.salary.specs)}
+                  </span>
+                  <div className="flex gap-3 font-mono text-[11px] font-semibold">
+                    <a
+                      href={`${ML_REPO_BASE}/07_ai_job_market_salary_regression/REPORT.md`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-accent-sapphire hover:underline"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {tr(LAB_COPY.readReport)}
+                    </a>
+                    <a
+                      href={`${ML_REPO_BASE}/07_ai_job_market_salary_regression/notebook.ipynb`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:underline"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      {tr(LAB_COPY.openNotebook)}
+                    </a>
+                  </div>
                 </div>
-              </div>
-            </SpotlightCard>
+              </SpotlightCard>
+            </div>
           </div>
         ) : null}
 
-        {/* MODEL 3: WEATHER RAIN FORECAST */}
+        {/* 3. WEATHER RAIN FORECAST */}
         {activeModel === "weather" ? (
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            <SpotlightCard className="space-y-4 p-6 lg:col-span-6">
-              <div className="border-b border-[var(--border-subtle)] pb-3">
-                <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                  5-Sensor Meteorological Telemetry
-                </h2>
-                <p className="font-mono text-xs text-[var(--text-muted)]">
-                  n = 2,500 · Orthogonal predictors (|r| &lt;= 0.032)
+          <div className="space-y-5">
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+                <p className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-sapphire" />
+                  <span>{tr(LAB_COPY.weather.whatTitle)}</span>
                 </p>
+                <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.presetsLabel)}
+                  </span>
+                  {LAB_COPY.weather.presets.map((preset) => (
+                    <button
+                      key={preset.label.en}
+                      type="button"
+                      onClick={() => {
+                        setTempC(preset.temp);
+                        setHumidity(preset.hum);
+                        setCloudCover(preset.cloud);
+                        setWindSpeed(preset.wind);
+                        setPressureHpa(preset.press);
+                      }}
+                      className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
+                    >
+                      {tr(preset.label)}
+                    </button>
+                  ))}
+                </div>
               </div>
+            </SpotlightCard>
 
-              <div className="space-y-3.5 text-xs">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <SpotlightCard className="space-y-4 p-6 lg:col-span-6">
                 {[
                   {
-                    label: "Humidity (%)",
-                    val: `${humidity}%`,
-                    min: 30,
+                    label: tr(LAB_COPY.weather.humLabel),
+                    val: humidity,
+                    unit: "%",
+                    min: 20,
                     max: 100,
                     step: 1,
-                    num: humidity,
                     set: setHumidity,
                   },
                   {
-                    label: "Cloud Cover (%)",
-                    val: `${cloudCover}%`,
+                    label: tr(LAB_COPY.weather.cloudLabel),
+                    val: cloudCover,
+                    unit: "%",
                     min: 0,
                     max: 100,
                     step: 1,
-                    num: cloudCover,
                     set: setCloudCover,
                   },
                   {
-                    label: "Temperature (°C)",
-                    val: `${tempC.toFixed(1)} °C`,
-                    min: 10,
-                    max: 35,
+                    label: tr(LAB_COPY.weather.tempLabel),
+                    val: tempC,
+                    unit: "°C",
+                    min: 0,
+                    max: 40,
                     step: 0.5,
-                    num: tempC,
                     set: setTempC,
                   },
                   {
-                    label: "Atmospheric Pressure (hPa)",
-                    val: `${pressureHpa} hPa`,
+                    label: tr(LAB_COPY.weather.pressLabel),
+                    val: pressureHpa,
+                    unit: " hPa",
                     min: 980,
-                    max: 1050,
+                    max: 1045,
                     step: 1,
-                    num: pressureHpa,
                     set: setPressureHpa,
                   },
                   {
-                    label: "Wind Speed (m/s)",
-                    val: `${windSpeed} m/s`,
+                    label: tr(LAB_COPY.weather.windLabel),
+                    val: windSpeed,
+                    unit: " km/h",
                     min: 0,
-                    max: 20,
-                    step: 0.5,
-                    num: windSpeed,
+                    max: 35,
+                    step: 1,
                     set: setWindSpeed,
                   },
-                ].map((ctrl) => (
-                  <div key={ctrl.label}>
-                    <div className="mb-1 flex justify-between font-semibold">
-                      <span>{ctrl.label}</span>
+                ].map((s) => (
+                  <div key={s.label}>
+                    <div className="mb-1 flex justify-between text-xs font-semibold">
+                      <span>{s.label}</span>
                       <span className="font-mono font-bold text-accent-sapphire">
-                        {ctrl.val}
+                        {s.val}
+                        {s.unit}
                       </span>
                     </div>
                     <input
                       type="range"
-                      min={ctrl.min}
-                      max={ctrl.max}
-                      step={ctrl.step}
-                      value={ctrl.num}
-                      onChange={(e) => ctrl.set(Number(e.target.value))}
-                      className="w-full"
+                      min={s.min}
+                      max={s.max}
+                      step={s.step}
+                      value={s.val}
+                      onChange={(e) => s.set(Number(e.target.value))}
+                      className="w-full accent-[var(--accent-sapphire)]"
                     />
                   </div>
                 ))}
-              </div>
-            </SpotlightCard>
+              </SpotlightCard>
 
-            <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-mono text-xs text-[var(--text-muted)]">
-                      Precipitation Probability
-                    </div>
-                    <div className="font-mono text-4xl font-extrabold text-gradient-accent">
-                      {(weatherInference.prob * 100).toFixed(1)}%
-                    </div>
-                  </div>
-                  <span
-                    className={`rounded-xl px-3.5 py-1.5 font-mono text-xs font-bold ${
-                      weatherInference.prob >= 0.5
-                        ? "badge-sapphire"
-                        : "badge-emerald"
-                    }`}
-                  >
-                    {weatherInference.prob >= 0.5 ? "RAIN EXPECTED" : "NO RAIN"}
-                  </span>
-                </div>
-
-                <div className="space-y-2 pt-2">
-                  <div className="font-mono text-xs font-bold text-[var(--text-muted)]">
-                    Live StandardScaler Z-Scores (Training Mean / Std)
-                  </div>
-                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                    {weatherInference.zScores.map((item) => (
-                      <div
-                        key={item.name}
-                        className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-xs"
-                      >
-                        <span className="text-[var(--text-secondary)]">
-                          {item.name}
-                        </span>
-                        <span
-                          className={
-                            item.z >= 0
-                              ? "font-bold text-accent-emerald"
-                              : "font-bold text-accent-sapphire"
-                          }
-                        >
-                          z = {item.z >= 0 ? "+" : ""}
-                          {item.z.toFixed(2)}σ
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
-                <span className="font-mono text-[var(--text-muted)]">
-                  Test Set (n=500): 93.20% Acc · 73.47% Prec · 67.92% F1
-                </span>
-                <div className="flex gap-2.5">
-                  <a
-                    href={`${ML_REPO_BASE}/03-classification-and-regression/weather-rain-forecast/REPORT.md`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-bold text-accent-sapphire hover:underline"
-                  >
-                    <BookOpen className="h-3.5 w-3.5" />
-                    {t.lab.openReport}
-                  </a>
-                  <a
-                    href={`${ML_REPO_BASE}/03-classification-and-regression/weather-rain-forecast/Logistic_weather_forecast.ipynb`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-mono font-bold text-accent-emerald hover:underline"
-                  >
-                    <FileSpreadsheet className="h-3.5 w-3.5" />
-                    {t.lab.openNotebook}
-                  </a>
-                </div>
-              </div>
-            </SpotlightCard>
-          </div>
-        ) : null}
-
-        {/* MODEL 4: DOMAIN-SHIFT SENTIMENT SANDBOX */}
-        {activeModel === "sentiment" ? (
-          <div className="space-y-5">
-            <SpotlightCard className="p-6">
-              <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-6">
                 <div>
-                  <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                    Domain Shift Input: Formal IMDb Reviews → Informal Social Posts
-                  </h2>
-                  <p className="font-mono text-xs text-[var(--text-muted)]">
-                    35,000 binary IMDb train → 1,740 3-class TweetEval test + 9,283 adaptation pool
-                  </p>
-                </div>
-                <a
-                  href="https://github.com/imrushka/ML_group_project"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="badge-sapphire inline-flex items-center gap-1.5 self-start rounded-lg px-3 py-1.5 font-mono text-xs font-semibold"
-                >
-                  <Github className="h-3.5 w-3.5" />
-                  ML_group_project
-                </a>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                {SENTIMENT_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => setTweetText(preset.text)}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[var(--accent-sapphire)]"
-                  >
-                    {preset.label}
-                  </button>
-                ))}
-              </div>
-
-              <textarea
-                rows={2}
-                value={tweetText}
-                onChange={(e) => setTweetText(e.target.value)}
-                aria-label="Test Tweet Input"
-                className="mt-3 w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent-sapphire)] focus:outline-none"
-              />
-            </SpotlightCard>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {[
-                sentimentComparison.stage1,
-                sentimentComparison.stage2,
-                sentimentComparison.stage3,
-              ].map((st) => (
-                <SpotlightCard
-                  key={st.title}
-                  className="flex flex-col justify-between p-5"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="badge-sapphire rounded px-2 py-0.5 font-mono text-[11px] font-bold">
-                        {st.f1}
-                      </span>
-                      <span
-                        className={`rounded-md px-2.5 py-0.5 font-mono text-xs font-bold ${
-                          st.prediction === "Positive"
-                            ? "badge-emerald"
-                            : st.prediction === "Negative"
-                              ? "badge-danger"
-                              : "badge-sapphire"
-                        }`}
-                      >
-                        {st.prediction}
-                      </span>
-                    </div>
-
-                    <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                      {st.title}
-                    </h3>
-
-                    <p className="text-xs leading-relaxed text-[var(--text-muted)]">
-                      {st.note}
-                    </p>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-muted)]">
+                      {tr(LAB_COPY.weather.resultTitle)}
+                    </span>
+                    <span
+                      className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${
+                        weatherInference.prob >= 0.5
+                          ? "badge-sapphire"
+                          : "badge-emerald"
+                      }`}
+                    >
+                      {weatherInference.prob >= 0.5
+                        ? tr(LAB_COPY.weather.rainBadge)
+                        : tr(LAB_COPY.weather.dryBadge)}
+                    </span>
                   </div>
 
-                  <div className="mt-4 space-y-1.5 border-t border-[var(--border-subtle)] pt-3 font-mono text-[11px]">
-                    {(["Positive", "Neutral", "Negative"] as const).map(
-                      (cls) => (
-                        <div key={cls} className="space-y-0.5">
-                          <div className="flex justify-between">
-                            <span>{cls}</span>
-                            <span>{st.probs[cls]}%</span>
+                  <div className="mt-3 font-mono text-5xl font-extrabold text-[var(--text-primary)]">
+                    {(weatherInference.prob * 100).toFixed(1)}%
+                  </div>
+
+                  <div className="mt-4 h-3 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                    <div
+                      className="h-full rounded-full bg-gradient-accent transition-all duration-300"
+                      style={{
+                        width: `${Math.min(100, weatherInference.prob * 100)}%`,
+                      }}
+                    />
+                  </div>
+
+                  <div className="mt-6 space-y-2.5">
+                    <div className="text-xs font-bold text-[var(--text-secondary)]">
+                      {tr(LAB_COPY.whyTitle)}
+                    </div>
+                    {weatherInference.factors.map((f) => {
+                      const labelMap = {
+                        hum: LAB_COPY.weather.humLabel,
+                        cloud: LAB_COPY.weather.cloudLabel,
+                        temp: LAB_COPY.weather.tempLabel,
+                        press: LAB_COPY.weather.pressLabel,
+                        wind: LAB_COPY.weather.windLabel,
+                      };
+                      const isPos = f.delta >= 0;
+                      const pct = Math.min(100, Math.abs(f.delta) * 28);
+                      return (
+                        <div key={f.key} className="space-y-1">
+                          <div className="flex items-center justify-between text-xs">
+                            <span className="font-medium text-[var(--text-secondary)]">
+                              {tr(labelMap[f.key])} ({f.reading})
+                            </span>
+                            <span
+                              className={`font-mono text-[11px] font-bold ${
+                                isPos
+                                  ? "text-accent-sapphire"
+                                  : "text-accent-emerald"
+                              }`}
+                            >
+                              {isPos ? "+" : ""}
+                              {f.delta.toFixed(1)}
+                            </span>
                           </div>
-                          <div className="h-1.5 w-full rounded-full bg-[var(--bg-elevated)]">
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
                             <div
-                              className="h-full rounded-full bg-gradient-accent"
-                              style={{ width: `${st.probs[cls]}%` }}
+                              className={`h-full rounded-full transition-all ${
+                                isPos
+                                  ? "bg-[var(--accent-sapphire)]"
+                                  : "bg-[var(--accent-emerald)]"
+                              }`}
+                              style={{ width: `${Math.max(8, pct)}%` }}
                             />
                           </div>
                         </div>
-                      )
-                    )}
+                      );
+                    })}
                   </div>
-                </SpotlightCard>
-              ))}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.weather.specs)}
+                  </span>
+                  <div className="flex gap-3 font-mono text-[11px] font-semibold">
+                    <a
+                      href={`${ML_REPO_BASE}/04_weather_rain_prediction_model/REPORT.md`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-accent-sapphire hover:underline"
+                    >
+                      <BookOpen className="h-3.5 w-3.5" />
+                      {tr(LAB_COPY.readReport)}
+                    </a>
+                    <a
+                      href={`${ML_REPO_BASE}/04_weather_rain_prediction_model/notebook.ipynb`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[var(--text-secondary)] hover:underline"
+                    >
+                      <Github className="h-3.5 w-3.5" />
+                      {tr(LAB_COPY.openNotebook)}
+                    </a>
+                  </div>
+                </div>
+              </SpotlightCard>
+            </div>
+          </div>
+        ) : null}
+
+        {/* 4. SENTIMENT DOMAIN SHIFT */}
+        {activeModel === "sentiment" ? (
+          <div className="space-y-5">
+            <SpotlightCard className="p-4 sm:p-5">
+              <p className="flex items-start gap-2.5 text-sm text-[var(--text-secondary)]">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent-sapphire" />
+                <span>{tr(LAB_COPY.sentiment.whatTitle)}</span>
+              </p>
+            </SpotlightCard>
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+              <SpotlightCard className="space-y-4 p-6 lg:col-span-5">
+                <label
+                  htmlFor="tweet-input"
+                  className="block text-xs font-semibold text-[var(--text-secondary)]"
+                >
+                  {tr(LAB_COPY.sentiment.inputLabel)}
+                </label>
+                <textarea
+                  id="tweet-input"
+                  rows={4}
+                  value={tweetText}
+                  onChange={(e) => setTweetText(e.target.value)}
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-sm text-[var(--text-primary)] focus:border-[var(--accent-sapphire)] focus:outline-none"
+                />
+
+                <div className="space-y-2">
+                  <div className="font-mono text-[11px] font-semibold text-[var(--text-muted)]">
+                    {tr(LAB_COPY.presetsLabel)}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {LAB_COPY.sentiment.presets.map((p) => (
+                      <button
+                        key={p.label.en}
+                        type="button"
+                        onClick={() => setTweetText(p.text)}
+                        className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-sapphire)]"
+                      >
+                        {tr(p.label)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </SpotlightCard>
+
+              <SpotlightCard className="flex flex-col justify-between p-6 lg:col-span-7">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                    <div className="text-xs font-semibold text-[var(--text-muted)]">
+                      {tr(LAB_COPY.sentiment.stage1Title)}
+                    </div>
+                    <div
+                      className={`mt-3 inline-flex rounded-full px-3 py-1 font-mono text-xs font-bold ${toneBadgeClass(
+                        sentimentComparison.s1Pred
+                      )}`}
+                    >
+                      {tr(LAB_COPY.sentiment.tones[sentimentComparison.s1Pred])}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                    <div className="text-xs font-semibold text-[var(--text-muted)]">
+                      {tr(LAB_COPY.sentiment.stage2Title)}
+                    </div>
+                    <div
+                      className={`mt-3 inline-flex rounded-full px-3 py-1 font-mono text-xs font-bold ${toneBadgeClass(
+                        sentimentComparison.s2Pred
+                      )}`}
+                    >
+                      {tr(LAB_COPY.sentiment.tones[sentimentComparison.s2Pred])}
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--accent-emerald-border)] bg-[var(--bg-elevated)] p-4">
+                    <div className="text-xs font-bold text-accent-emerald">
+                      {tr(LAB_COPY.sentiment.stage3Title)}
+                    </div>
+                    <div
+                      className={`mt-3 inline-flex rounded-full px-3 py-1 font-mono text-xs font-bold ${toneBadgeClass(
+                        sentimentComparison.rPred
+                      )}`}
+                    >
+                      {tr(LAB_COPY.sentiment.tones[sentimentComparison.rPred])}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-6 space-y-2.5">
+                  {(["Positive", "Neutral", "Negative"] as const).map((tone) => {
+                    const pct = Math.round(
+                      sentimentComparison.rScores[tone] * 100
+                    );
+                    const barColor =
+                      tone === "Positive"
+                        ? "bg-[var(--accent-emerald)]"
+                        : tone === "Negative"
+                          ? "bg-[var(--accent-danger-fg)]"
+                          : "bg-[var(--accent-amber)]";
+                    return (
+                      <div key={tone} className="space-y-1">
+                        <div className="flex justify-between text-xs font-semibold">
+                          <span>{tr(LAB_COPY.sentiment.tones[tone])}</span>
+                          <span className="font-mono font-bold">{pct}%</span>
+                        </div>
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                          <div
+                            className={`h-full rounded-full transition-all ${barColor}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-4 text-xs">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {tr(LAB_COPY.sentiment.specs)}
+                  </span>
+                  <a
+                    href="https://github.com/imrushka/ML_group_project"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-accent-sapphire hover:underline"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                    imrushka/ML_group_project
+                  </a>
+                </div>
+              </SpotlightCard>
             </div>
           </div>
         ) : null}
       </main>
 
       <Footer />
-      <CommandPalette />
     </div>
   );
 }

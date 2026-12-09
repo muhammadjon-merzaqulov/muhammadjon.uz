@@ -13,7 +13,6 @@ import {
   Github,
   Linkedin,
   Mail,
-  Phone,
   Send,
 } from "lucide-react";
 
@@ -180,14 +179,6 @@ export function ContactSection() {
       value: PROFILE.telegramHandle,
       href: PROFILE.telegramUrl,
       icon: Send,
-      accent: "text-accent-emerald",
-    },
-    {
-      key: "phone",
-      label: t.contact.phoneLabel,
-      value: PROFILE.phone,
-      href: PROFILE.phoneHref,
-      icon: Phone,
       accent: "text-accent-emerald",
     },
     {
@@ -394,12 +385,6 @@ export function ContactSection() {
                   >
                     {t.contact.emailLabel}
                   </label>
-                  <span
-                    id="contact-email-hint"
-                    className="font-mono text-[10.5px] text-[var(--text-muted)]"
-                  >
-                    {t.contact.emailHint}
-                  </span>
                 </div>
                 <input
                   id="contact-email"
@@ -413,6 +398,12 @@ export function ContactSection() {
                   data-error="contact-email-error"
                   className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent-sapphire)] focus:outline-none"
                 />
+                <p
+                  id="contact-email-hint"
+                  className="mt-1 font-mono text-[10.5px] text-[var(--text-muted)]"
+                >
+                  {t.contact.emailHint}
+                </p>
                 <div
                   id="contact-email-error"
                   className="form-field-error mt-1.5 items-center gap-1.5 text-xs font-medium text-[var(--accent-danger-fg)]"

@@ -85,7 +85,6 @@ const personJsonLd = {
   url: siteUrl,
   image: `${siteUrl}/images/avatar.jpeg`,
   email: PROFILE.primaryEmail,
-  telephone: PROFILE.phone,
   jobTitle: "Middle Software Engineer · Data Analyst & AI/ML Specialist",
   worksFor: {
     "@type": "CollegeOrUniversity",

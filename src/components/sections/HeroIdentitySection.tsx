@@ -83,9 +83,9 @@ export function HeroIdentitySection({
           className="order-first lg:order-2 lg:col-span-5"
         >
           <SpotlightCard className="flex h-full flex-col justify-between p-4 sm:p-5">
-            {/* Large 240–288px Portrait Frame */}
+            {/* 1:1 Square Portrait Frame */}
             {avatarUrl ? (
-              <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-[var(--accent-emerald-border)] shadow-md sm:h-72">
+              <div className="relative mx-auto aspect-square w-full max-w-[380px] overflow-hidden rounded-2xl border border-[var(--accent-emerald-border)] shadow-md lg:max-w-none">
                 <Image
                   src={avatarUrl}
                   alt={PROFILE.fullName}
@@ -111,7 +111,7 @@ export function HeroIdentitySection({
                 </div>
               </div>
             ) : (
-              <div className="flex h-64 w-full items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] sm:h-72">
+              <div className="mx-auto flex aspect-square w-full max-w-[380px] items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] lg:max-w-none">
                 <BrandLogo size={64} withFrame={false} />
               </div>
             )}
@@ -238,6 +238,23 @@ export function HeroIdentitySection({
                 <FlaskConical className="h-4 w-4" aria-hidden="true" />
                 {t.hero.openLab}
               </Link>
+
+              <a
+                href={PROFILE.powerBiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-4 py-2.5 font-mono text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--accent-amber)] sm:text-sm"
+              >
+                <BarChart3
+                  className="h-4 w-4 text-accent-amber"
+                  aria-hidden="true"
+                />
+                <span>Power BI</span>
+                <ExternalLink
+                  className="h-3.5 w-3.5 text-[var(--text-muted)]"
+                  aria-hidden="true"
+                />
+              </a>
 
               <button
                 type="button"

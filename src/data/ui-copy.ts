@@ -115,7 +115,6 @@ export interface UiDictionary {
     primaryEmailLabel: string;
     secondaryEmailLabel: string;
     telegramLabel: string;
-    phoneLabel: string;
     formTitle: string;
     formSubtitle: string;
     nameLabel: string;
@@ -145,7 +144,6 @@ export interface UiDictionary {
     groupProjects: string;
     groupActions: string;
     copyPrimaryEmail: string;
-    copyPhone: string;
     openCv: string;
     openMlLab: string;
     switchTheme: string;
@@ -327,15 +325,14 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
     contact: {
       eyebrow: "06 · Direct Channel",
       title: "Let's build reliable software & data systems together",
-      subtitle: "Reach out directly via corporate email, Telegram, or phone — or dispatch a message straight from this console.",
+      subtitle: "Reach out directly via corporate email or Telegram — or send a message straight from this form.",
       copyAction: "Click to copy",
       copiedAction: "Copied!",
       primaryEmailLabel: "Primary Corporate Email",
       secondaryEmailLabel: "Secondary Gmail",
       telegramLabel: "Telegram Direct",
-      phoneLabel: "Direct Phone (UZ)",
       formTitle: "Send a Direct Message",
-      formSubtitle: "Dispatches simultaneously to Telegram & Email (with instant mail client handoff if offline).",
+      formSubtitle: "Sends directly to mail@muhammadjon.uz & Telegram (or opens a pre-filled email draft in your mail app).",
       nameLabel: "Your Name",
       namePlaceholder: "e.g. Azizbek Karimov",
       nameError: "Please enter your name (at least 2 characters).",
@@ -363,7 +360,6 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       groupProjects: "Case Studies & Architecture",
       groupActions: "Quick Actions & Preferences",
       copyPrimaryEmail: "Copy Primary Email (mail@muhammadjon.uz)",
-      copyPhone: "Copy Phone (+998 77 047 77 18)",
       openCv: "Open Printable A4 Resume (/cv)",
       openMlLab: "Launch Interactive AI/ML Sandbox (/lab)",
       switchTheme: "Toggle Dark / Light Theme",
@@ -455,7 +451,7 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       bioParagraph1:
         "Men Muhammadjon Merzaqulov — D.I. Mendeleyev nomidagi Rossiya kimyo-texnologiya universiteti (RKTU) Toshkent filialida Middle Software Engineer hamda PDP University Data Analytics yo'nalishi talabasiman. Universitetning 4 tilli rasmiy portali va maxsus admin panelidan tortib, HEMIS bazasi, Excel dars jadvallari va FaceID turniketlarini sinxronlovchi Python ETL tizimlarigacha to'liq ishlab chiqish va qo'llab-quvvatlashga javobgarman.",
       bioParagraph2:
-        "Shuningdek, korporativ pochta serveri (mail.muctr.uz) va yagona domen infratuzilmasini (muctr-tashkent.uz) SSL/DNS, 2FA, brute-force himoyasi, real-time monitoring hamda avtomatik PostgreSQL zaxiralash bilan yo'lga qo'ydim. Bungacha SAIVO va Profi University jamoalarida Data Analyst sifatida Python Dash operatsion panellari, Excel avtomatizatsiyasi va DAX asosidagi Power BI dashboardlar yaratdim.",
+        "Shuningdek, korporativ pochta serveri (mail.muctr.uz) va yagona domen infratuzilmasini (muctr.uz) SSL/DNS, 2FA, brute-force himoyasi, real-time monitoring hamda avtomatik PostgreSQL zaxiralash bilan yo'lga qo'ydim. Bungacha SAIVO va Profi University jamoalarida Data Analyst sifatida Python Dash operatsion panellari, Excel avtomatizatsiyasi va DAX asosidagi Power BI dashboardlar yaratdim.",
       bioParagraph3:
         "Nazariy va amaliy tayyorgarligim Qwasar Silicon Valley hamda Mohirdev Data Science dasturlarini, shuningdek Ostonadagi Nazarbayev University Computer Science almashinuv semestrini (ML nazariyasi: RLDA, MLP, Nested CV; Cloud Computing; Algoritmlar; Generative AI) qamrab oladi. Menga xom ma'lumotdan tortib odamlar kundalik ishonib foydalanadigan barqaror dasturiy yechimgacha bo'lgan to'liq muhandislik yo'li yoqadi.",
       localTimeLabel: "Toshkent vaqti (UTC+5)",
@@ -545,15 +541,14 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
     contact: {
       eyebrow: "06 · Bog'lanish",
       title: "Ishonchli dasturiy tizimlar va data loyihalarni birga quramiz",
-      subtitle: "Korporativ pochta, Telegram yoki telefon orqali bog'laning — yoxud quyidagi forma orqali to'g'ridan-to'g'ri xabar yuboring.",
+      subtitle: "Korporativ pochta yoki Telegram orqali bog'laning — yoxud quyidagi forma orqali to'g'ridan-to'g'ri xabar yuboring.",
       copyAction: "Nusxalash",
       copiedAction: "Nusxalandi!",
       primaryEmailLabel: "Asosiy Korporativ Email",
       secondaryEmailLabel: "Qo'shimcha Gmail",
       telegramLabel: "Telegram",
-      phoneLabel: "Telefon (UZ)",
       formTitle: "To'g'ridan-to'g'ri Xabar Yuborish",
-      formSubtitle: "Xabarlar bir vaqtda Telegram va Emailga yetkaziladi (yoki pochta dasturingiz orqali yuboriladi).",
+      formSubtitle: "Xabaringiz mail@muhammadjon.uz va Telegramga yetkaziladi (yoki pochta dasturingizda tayyor xat ochiladi).",
       nameLabel: "Ismingiz",
       namePlaceholder: "Masalan: Azizbek Karimov",
       nameError: "Iltimos, ismingizni kiriting (kamida 2 ta belgi).",
@@ -581,7 +576,6 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       groupProjects: "Case Study va Arxitektura",
       groupActions: "Tezkor amallar va Sozlamalar",
       copyPrimaryEmail: "Asosiy emailni nusxalash (mail@muhammadjon.uz)",
-      copyPhone: "Telefon raqamni nusxalash (+998 77 047 77 18)",
       openCv: "A4 Rezyume sahifasini ochish (/cv)",
       openMlLab: "Jonli AI/ML Laboratoriyani ochish (/lab)",
       switchTheme: "Dark / Light rejimni almashtirish",
@@ -763,15 +757,14 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
     contact: {
       eyebrow: "06 · Связь",
       title: "Обсудим разработку систем, аналитику или AI/ML-проект",
-      subtitle: "Свяжитесь напрямую по корпоративной почте, в Telegram или по телефону — либо отправьте сообщение через форму ниже.",
+      subtitle: "Свяжитесь напрямую по корпоративной почте или в Telegram — либо отправьте сообщение через форму ниже.",
       copyAction: "Скопировать",
       copiedAction: "Скопировано!",
       primaryEmailLabel: "Основная почта",
       secondaryEmailLabel: "Дополнительный Gmail",
       telegramLabel: "Telegram",
-      phoneLabel: "Телефон (UZ)",
       formTitle: "Отправить сообщение",
-      formSubtitle: "Параллельная доставка в Telegram и на Email (с мгновенным переходом в почтовый клиент в офлайн-режиме).",
+      formSubtitle: "Отправляется на mail@muhammadjon.uz и в Telegram (или открывает готовый черновик в вашем почтовом клиенте).",
       nameLabel: "Ваше имя",
       namePlaceholder: "Например: Азизбек Каримов",
       nameError: "Пожалуйста, укажите имя (минимум 2 символа).",
@@ -799,7 +792,6 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       groupProjects: "Кейсы и Архитектура",
       groupActions: "Быстрые действия и Настройки",
       copyPrimaryEmail: "Скопировать Email (mail@muhammadjon.uz)",
-      copyPhone: "Скопировать телефон (+998 77 047 77 18)",
       openCv: "Открыть A4 Резюме для печати (/cv)",
       openMlLab: "Открыть интерактивную AI/ML Лабораторию (/lab)",
       switchTheme: "Переключить тему (Тёмная / Светлая)",

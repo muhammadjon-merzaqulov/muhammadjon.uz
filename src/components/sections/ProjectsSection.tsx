@@ -26,13 +26,6 @@ import {
 
 type FilterTab = "all" | ProjectCategory;
 
-const TOP_4_IDS = new Set([
-  "muctr-portal",
-  "attendai",
-  "sentiment-domain-shift",
-  "applied-models",
-]);
-
 interface ProjectsSectionProps {
   projectImages: Record<string, string>;
   onSelectProject: (project: ProjectCaseStudy) => void;
@@ -44,7 +37,6 @@ export function ProjectsSection({
 }: ProjectsSectionProps) {
   const { t, pick, locale } = useLanguage();
   const [activeTab, setActiveTab] = useState<FilterTab>("all");
-  const [showAllFlagship, setShowAllFlagship] = useState(false);
   const [mlLabsExpanded, setMlLabsExpanded] = useState(false);
   const [archiveExpanded, setArchiveExpanded] = useState(false);
   const [labQuery, setLabQuery] = useState("");
@@ -90,9 +82,8 @@ export function ProjectsSection({
     if (activeTab !== "all") {
       return FEATURED_PROJECTS.filter((p) => p.categories.includes(activeTab));
     }
-    if (showAllFlagship) return FEATURED_PROJECTS;
-    return FEATURED_PROJECTS.filter((p) => TOP_4_IDS.has(p.id));
-  }, [activeTab, showAllFlagship]);
+    return FEATURED_PROJECTS;
+  }, [activeTab]);
 
   const filteredLabs = useMemo(() => {
     const q = labQuery.trim().toLowerCase();
@@ -112,19 +103,6 @@ export function ProjectsSection({
     activeTab === "all" ||
     activeTab === "production" ||
     activeTab === "data-bi";
-
-  const showAllBtnLabel =
-    locale === "uz"
-      ? showAllFlagship
-        ? "Faqat Top 4 loyihani ko'rsatish"
-        : `Qolgan 5 ta loyihani ham ko'rish (Jami ${FEATURED_PROJECTS.length})`
-      : locale === "ru"
-        ? showAllFlagship
-          ? "Показать только Топ-4 проекта"
-          : `Показать все ${FEATURED_PROJECTS.length} ключевых проектов`
-        : showAllFlagship
-          ? "Show Top 4 Flagship Projects Only"
-          : `Show All ${FEATURED_PROJECTS.length} Flagship Projects`;
 
   const mlToggleLabel =
     locale === "uz"
@@ -339,24 +317,6 @@ export function ProjectsSection({
                 );
               })}
             </div>
-
-            {activeTab === "all" ? (
-              <div className="flex justify-center">
-                <button
-                  type="button"
-                  aria-expanded={showAllFlagship}
-                  onClick={() => setShowAllFlagship((prev) => !prev)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-2.5 text-xs font-bold text-[var(--text-primary)] shadow-xs transition hover:border-[var(--accent-sapphire)]"
-                >
-                  <span>{showAllBtnLabel}</span>
-                  {showAllFlagship ? (
-                    <ChevronUp className="h-4 w-4 text-accent-sapphire" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4 text-accent-sapphire" />
-                  )}
-                </button>
-              </div>
-            ) : null}
           </div>
         ) : null}
 

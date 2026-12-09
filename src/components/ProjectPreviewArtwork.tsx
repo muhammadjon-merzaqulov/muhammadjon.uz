@@ -33,14 +33,14 @@ export function ProjectPreviewArtwork({
       aria-hidden="true"
       className="relative flex h-40 w-full flex-col justify-between overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 select-none"
     >
-      {/* 1. MUCTR Official 4-Language Portal & Mail */}
+      {/* 1. MUCTR Official 4-Language Portal & HEMIS-FaceID ETL */}
       {projectId === "muctr-portal" ? (
         <>
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
             <div className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-emerald)]" />
               <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                https://muctr-tashkent.uz
+                https://muctr.uz
               </span>
             </div>
             <div className="flex gap-1 font-mono text-[10px]">
@@ -72,7 +72,7 @@ export function ProjectPreviewArtwork({
                 Corporate Mail
               </div>
               <div className="mt-1 font-mono text-xs font-bold text-accent-sapphire">
-                mail.muctr.uz
+                HEMIS → FaceID
               </div>
             </div>
             <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2">
@@ -86,7 +86,54 @@ export function ProjectPreviewArtwork({
           </div>
           <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
             <span>Django · PostgreSQL · Docker · Nginx</span>
-            <span className="text-accent-emerald">● Auto-Backup Active</span>
+            <span className="text-accent-emerald">● HEMIS–FaceID Sync</span>
+          </div>
+        </>
+      ) : null}
+
+      {/* 1b. Self-Hosted Corporate Mail & Domain Security (mail.muctr.uz) */}
+      {projectId === "mail-muctr" ? (
+        <>
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <div className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-[var(--accent-amber)]" />
+              <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                https://mail.muctr.uz
+              </span>
+            </div>
+            <span className="badge-emerald rounded px-1.5 py-0.5 font-mono text-[10px] font-bold">
+              SPF · DKIM · DMARC
+            </span>
+          </div>
+          <div className="grid grid-cols-3 gap-2 pt-1">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2">
+              <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                Domain DNS
+              </div>
+              <div className="mt-1 font-mono text-xs font-bold text-accent-sapphire">
+                muctr.uz TLS
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2">
+              <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                Hardening
+              </div>
+              <div className="mt-1 font-mono text-xs font-bold text-accent-emerald">
+                2FA + Guard
+              </div>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] p-2">
+              <div className="font-mono text-[10px] text-[var(--text-muted)]">
+                Recovery
+              </div>
+              <div className="mt-1 font-mono text-xs font-bold text-[var(--text-primary)]">
+                Auto pg_dump
+              </div>
+            </div>
+          </div>
+          <div className="flex items-center justify-between font-mono text-[10px] text-[var(--text-muted)]">
+            <span>SMTP/IMAP · Rate-Limit · MIME Check</span>
+            <span className="text-accent-emerald">● 2FA & Backups Active</span>
           </div>
         </>
       ) : null}

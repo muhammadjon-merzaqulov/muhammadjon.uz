@@ -106,10 +106,6 @@ export function CvDocument({
                 {PROFILE.primaryEmail}
               </a>
               <span>·</span>
-              <a href={PROFILE.phoneHref} className="hover:underline">
-                {PROFILE.phone}
-              </a>
-              <span>·</span>
               <a
                 href={PROFILE.telegramUrl}
                 target="_blank"

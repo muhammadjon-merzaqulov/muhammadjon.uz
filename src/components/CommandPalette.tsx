@@ -264,14 +264,6 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         onSelect: () => copyWithToast(PROFILE.primaryEmail),
       },
       {
-        id: "act-phone",
-        group: "actions",
-        label: t.commandPalette.copyPhone,
-        keywords: "copy phone +998 77 047 77 18",
-        icon: <Copy className="h-4 w-4 text-accent-amber" />,
-        onSelect: () => copyWithToast(PROFILE.phone),
-      },
-      {
         id: "act-theme",
         group: "actions",
         label: t.commandPalette.switchTheme,

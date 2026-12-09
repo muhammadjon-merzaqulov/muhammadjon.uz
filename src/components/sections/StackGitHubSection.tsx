@@ -337,13 +337,21 @@ export function StackGitHubSection({
                 <h4 className="text-sm font-bold text-[var(--text-primary)]">
                   {calTitle}
                 </h4>
-                <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                  {hoveredDay
-                    ? `${hoveredDay.date}: ${hoveredDay.count} contribution${hoveredDay.count === 1 ? "" : "s"}`
-                    : snapshot.stats.breakdown
-                      ? `Commits: ${snapshot.stats.breakdown.commits} · PRs: ${snapshot.stats.breakdown.pullRequests} · Issues: ${snapshot.stats.breakdown.issues} · Reviews: ${snapshot.stats.breakdown.reviews}`
-                      : "Hover any day square for exact UTC date & count"}
-                </p>
+                <div className="mt-1 min-h-[24px]">
+                  {hoveredDay ? (
+                    <span className="badge-emerald inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold shadow-xs">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent-emerald)]" />
+                      {hoveredDay.date}: {hoveredDay.count} contribution
+                      {hoveredDay.count === 1 ? "" : "s"}
+                    </span>
+                  ) : (
+                    <p className="font-mono text-[11px] text-[var(--text-muted)]">
+                      {snapshot.stats.breakdown
+                        ? `Commits: ${snapshot.stats.breakdown.commits} · PRs: ${snapshot.stats.breakdown.pullRequests} · Issues: ${snapshot.stats.breakdown.issues} · Reviews: ${snapshot.stats.breakdown.reviews}`
+                        : "Hover any day square for exact UTC date & count"}
+                    </p>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
