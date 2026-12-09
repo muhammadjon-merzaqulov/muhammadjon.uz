@@ -259,7 +259,7 @@ export function CvDocument({
               <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-[var(--border-strong)] shadow-xs sm:h-32 sm:w-32 print:h-[29mm] print:w-[29mm] print:border-slate-200">
                 <Image
                   src={avatarUrl}
-                  alt={PROFILE.fullName}
+                  alt="Muhammadjon Merzaqulov — Middle Software Engineer, Data Analyst & AI/ML Specialist"
                   fill
                   priority
                   sizes="128px"

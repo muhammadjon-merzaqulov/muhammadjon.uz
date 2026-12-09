@@ -31,21 +31,32 @@ export const metadata: Metadata = {
     "Personal portfolio and engineering hub of Muhammadjon Merzaqulov (Tashkent): Django/PostgreSQL production portals, HEMIS–FaceID biometric ETL pipelines, Star Schema Data Warehousing, Power BI analytics, and applied Machine Learning.",
   keywords: [
     "Muhammadjon Merzaqulov",
+    "Merzaqulov Muhammadjon",
+    "Мухаммаджон Мерзакулов",
     "muhammadjon.uz",
-    "Software Engineer Tashkent",
+    "demo.muhammadjon.uz",
+    "powerbi.muhammadjon.uz",
+    "Middle Software Engineer Tashkent",
+    "Software Engineer Uzbekistan",
     "Django PostgreSQL Engineer",
     "Data Analyst Uzbekistan",
-    "AI ML Specialist",
+    "AI ML Specialist Tashkent",
     "MUCTR Tashkent",
-    "Power BI Developer",
+    "PDP University",
+    "Nazarbayev University",
+    "Power BI Developer Uzbekistan",
   ],
   authors: [{ name: PROFILE.fullName, url: siteUrl }],
   creator: PROFILE.fullName,
+  publisher: PROFILE.fullName,
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    type: "website",
+    type: "profile",
+    firstName: "Muhammadjon",
+    lastName: "Merzaqulov",
+    username: "muhammadjon-merzaqulov",
     locale: "en_US",
     alternateLocale: ["uz_UZ", "ru_RU"],
     url: siteUrl,
@@ -54,6 +65,20 @@ export const metadata: Metadata = {
       "Muhammadjon Merzaqulov — Middle Software Engineer · Data Analyst & AI/ML Specialist",
     description:
       "Production Django/PostgreSQL platforms, automated HEMIS–FaceID ETL pipelines, Power BI analytics, and reproducible Machine Learning laboratories.",
+    images: [
+      {
+        url: `${siteUrl}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: "Muhammadjon Merzaqulov — Middle Software Engineer, Data Analyst & AI/ML Specialist",
+      },
+      {
+        url: `${siteUrl}/images/muhammadjon-merzaqulov.jpeg`,
+        width: 800,
+        height: 800,
+        alt: "Muhammadjon Merzaqulov — Middle Software Engineer & Data Analyst in Tashkent",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
@@ -61,10 +86,18 @@ export const metadata: Metadata = {
       "Muhammadjon Merzaqulov — Software Engineer · Data Analyst & AI/ML Specialist",
     description:
       "Explore production backend systems, interactive SVG architectures, A4 CV, and live ML sandboxes at muhammadjon.uz.",
+    images: [`${siteUrl}/opengraph-image`],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
@@ -78,34 +111,105 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const personJsonLd = {
+const portraitUrl = `${siteUrl}/images/muhammadjon-merzaqulov.jpeg`;
+
+const structuredDataGraph = {
   "@context": "https://schema.org",
-  "@type": "Person",
-  name: PROFILE.fullName,
-  url: siteUrl,
-  image: `${siteUrl}/images/avatar.jpeg`,
-  email: PROFILE.primaryEmail,
-  jobTitle: "Middle Software Engineer · Data Analyst & AI/ML Specialist",
-  worksFor: {
-    "@type": "CollegeOrUniversity",
-    name: "Mendeleyev University of Chemical Technology of Russia (Tashkent Branch)",
-  },
-  alumniOf: [
+  "@graph": [
     {
-      "@type": "CollegeOrUniversity",
-      name: "PDP University",
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Muhammadjon Merzaqulov — muhammadjon.uz",
+      description:
+        "Personal portfolio, interactive A4 CV, and live AI/ML laboratory of Muhammadjon Merzaqulov.",
+      publisher: { "@id": `${siteUrl}/#person` },
+      inLanguage: ["en", "uz", "ru"],
     },
     {
-      "@type": "CollegeOrUniversity",
-      name: "Nazarbayev University",
+      "@type": "ProfilePage",
+      "@id": `${siteUrl}/#profilepage`,
+      url: siteUrl,
+      name: "Muhammadjon Merzaqulov — Middle Software Engineer · Data Analyst & AI/ML Specialist",
+      mainEntity: { "@id": `${siteUrl}/#person` },
+      primaryImageOfPage: { "@id": `${siteUrl}/#portrait` },
+    },
+    {
+      "@type": "ImageObject",
+      "@id": `${siteUrl}/#portrait`,
+      url: portraitUrl,
+      contentUrl: portraitUrl,
+      caption:
+        "Muhammadjon Merzaqulov — Middle Software Engineer, Data Analyst & AI/ML Specialist in Tashkent",
+    },
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: PROFILE.fullName,
+      alternateName: [
+        "Merzaqulov Muhammadjon",
+        "Мухаммаджон Мерзакулов",
+        "merzaqulov1",
+      ],
+      url: siteUrl,
+      image: { "@id": `${siteUrl}/#portrait` },
+      email: PROFILE.primaryEmail,
+      jobTitle: "Middle Software Engineer · Data Analyst & AI/ML Specialist",
+      description:
+        "Middle Software Engineer at MUCTR Tashkent, Data Analytics student at PDP University, and former Computer Science exchange student at Nazarbayev University specializing in Django, PostgreSQL, Python ETL, Power BI, and Machine Learning.",
+      nationality: {
+        "@type": "Country",
+        name: "Uzbekistan",
+      },
+      knowsAbout: [
+        "Python",
+        "Django",
+        "PostgreSQL",
+        "Data Analytics",
+        "Machine Learning",
+        "Power BI",
+        "ETL Pipelines",
+        "Docker",
+        "Natural Language Processing",
+        "Computer Vision",
+      ],
+      worksFor: {
+        "@type": "CollegeOrUniversity",
+        name: "Mendeleyev University of Chemical Technology of Russia (Tashkent Branch)",
+        url: "https://muctr.uz",
+      },
+      alumniOf: [
+        {
+          "@type": "CollegeOrUniversity",
+          name: "PDP University",
+        },
+        {
+          "@type": "CollegeOrUniversity",
+          name: "Nazarbayev University",
+        },
+        {
+          "@type": "EducationalOrganization",
+          name: "Qwasar Silicon Valley",
+        },
+        {
+          "@type": "EducationalOrganization",
+          name: "Mohirdev",
+        },
+      ],
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Tashkent",
+        addressCountry: "UZ",
+      },
+      sameAs: [
+        PROFILE.githubUrl,
+        PROFILE.linkedinUrl,
+        PROFILE.telegramUrl,
+        PROFILE.powerBiUrl,
+        PROFILE.demoLabUrl,
+      ],
     },
   ],
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Tashkent",
-    addressCountry: "UZ",
-  },
-  sameAs: [PROFILE.githubUrl, PROFILE.linkedinUrl, PROFILE.telegramUrl],
 };
 
 export default function RootLayout({
@@ -122,7 +226,9 @@ export default function RootLayout({
       <body>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredDataGraph),
+          }}
         />
         <Providers>{children}</Providers>
       </body>

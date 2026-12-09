@@ -9,6 +9,7 @@ export interface PublicAssetsStatus {
 }
 
 const AVATAR_CANDIDATES = [
+  "muhammadjon-merzaqulov.jpeg",
   "avatar.webp",
   "avatar.avif",
   "avatar.jpeg",

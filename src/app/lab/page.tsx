@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/lab",
   },
+  openGraph: {
+    title: "Interactive AI/ML Laboratory — Muhammadjon Merzaqulov",
+    description:
+      "Test real Logistic Regression, OLS Salary, Rain Forecast, and RoBERTa Domain-Shift Sentiment models live in your browser.",
+    url: "/lab",
+  },
 };
 
 export default function LabPage() {

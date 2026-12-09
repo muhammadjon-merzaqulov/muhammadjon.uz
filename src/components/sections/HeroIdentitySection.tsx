@@ -88,7 +88,7 @@ export function HeroIdentitySection({
               <div className="relative mx-auto aspect-square w-full max-w-[380px] overflow-hidden rounded-2xl border border-[var(--accent-emerald-border)] shadow-md lg:max-w-none">
                 <Image
                   src={avatarUrl}
-                  alt={PROFILE.fullName}
+                  alt="Muhammadjon Merzaqulov — Middle Software Engineer, Data Analyst & AI/ML Specialist in Tashkent"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 440px"
