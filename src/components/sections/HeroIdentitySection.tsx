@@ -103,9 +103,6 @@ export function HeroIdentitySection({
               <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
                 {t.hero.description}
               </p>
-              <p className="max-w-2xl text-xs leading-relaxed text-[var(--text-muted)] sm:text-sm">
-                {t.about.bioParagraph1}
-              </p>
             </div>
           </div>
 

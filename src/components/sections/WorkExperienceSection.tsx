@@ -82,7 +82,7 @@ export function WorkExperienceSection() {
                   </div>
                 </div>
 
-                <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text-secondary)]">
                   {entry.bullets[locale].map((bullet) => (
                     <li key={bullet} className="flex items-start gap-2.5">
                       <CheckCircle2

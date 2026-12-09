@@ -174,27 +174,28 @@ export function ProjectsSection({
       >
         {/* TIER 1: Visual-Previewed Flagship Bento Case Studies */}
         {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {filteredProjects.map((proj) => {
               const isWide =
                 proj.featuredSpan === "wide" && filteredProjects.length > 2;
+              const visibleTags = proj.techStack.slice(0, 3);
+              const extraTagCount = proj.techStack.length - visibleTags.length;
               return (
                 <SpotlightCard
                   key={proj.id}
                   as="article"
-                  className={`group flex flex-col justify-between p-5 ${
+                  className={`group flex flex-col justify-between p-6 ${
                     isWide ? "md:col-span-2 lg:col-span-2" : "col-span-1"
                   }`}
                 >
                   <div className="space-y-4">
-                    {/* Custom UI/Telemetry Visual Mockup OR Uploaded Screenshot */}
                     <ProjectPreviewArtwork
                       projectId={proj.id}
                       title={pick(proj.title)}
                       imageUrl={projectImages[proj.id]}
                     />
 
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="badge-sapphire rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
                           {pick(proj.badge)}
@@ -208,17 +209,16 @@ export function ProjectsSection({
                         {pick(proj.title)}
                       </h3>
 
-                      <p className="text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                      <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                         {pick(proj.summary)}
                       </p>
                     </div>
 
-                    {/* Quantified Impact Strip */}
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-3 gap-2.5">
                       {proj.impactMetrics.slice(0, 3).map((metric) => (
                         <div
                           key={metric.value}
-                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-1.5"
+                          className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2"
                         >
                           <div className="truncate font-mono text-xs font-extrabold text-[var(--text-primary)]">
                             {metric.value}
@@ -231,10 +231,9 @@ export function ProjectsSection({
                     </div>
                   </div>
 
-                  {/* Tech Stack & Action Buttons */}
-                  <div className="mt-4 space-y-3.5 border-t border-[var(--border-subtle)] pt-3.5">
-                    <div className="flex flex-wrap gap-1.5">
-                      {proj.techStack.slice(0, 5).map((tech) => (
+                  <div className="mt-5 space-y-3.5 border-t border-[var(--border-subtle)] pt-4">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {visibleTags.map((tech) => (
                         <span
                           key={tech}
                           className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10.5px] font-medium text-[var(--text-secondary)]"
@@ -242,6 +241,11 @@ export function ProjectsSection({
                           {tech}
                         </span>
                       ))}
+                      {extraTagCount > 0 ? (
+                        <span className="rounded-md px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-muted)]">
+                          +{extraTagCount}
+                        </span>
+                      ) : null}
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -360,20 +364,17 @@ export function ProjectsSection({
                           {pick(lab.domain)}
                         </div>
                       </td>
-                      <td className="max-w-xs py-3 pr-4 align-top">
-                        <div className="flex flex-wrap gap-1">
-                          {lab.algorithms.map((alg) => (
+                      <td className="max-w-xs py-3.5 pr-4 align-middle">
+                        <div className="flex flex-wrap gap-1.5">
+                          {lab.algorithms.slice(0, 2).map((alg) => (
                             <span
                               key={alg}
-                              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]"
+                              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--text-secondary)]"
                             >
                               {alg}
                             </span>
                           ))}
                         </div>
-                        <p className="mt-1 line-clamp-1 text-[11.5px] text-[var(--text-muted)]">
-                          {pick(lab.summary)}
-                        </p>
                       </td>
                       <td className="py-3 pr-4 align-top whitespace-nowrap">
                         <span className="badge-emerald inline-block rounded-md px-2 py-0.5 font-mono text-[11px] font-bold">

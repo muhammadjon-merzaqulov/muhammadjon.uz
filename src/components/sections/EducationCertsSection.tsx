@@ -75,7 +75,7 @@ export function EducationCertsSection() {
                 </div>
               </div>
 
-              <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              <ul className="mt-3.5 space-y-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
                 {edu.bullets[locale].map((b) => (
                   <li key={b}>• {b}</li>
                 ))}

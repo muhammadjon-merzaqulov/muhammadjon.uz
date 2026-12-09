@@ -357,12 +357,14 @@ export function ContactSection() {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label
-                  htmlFor="contact-name"
-                  className="mb-1.5 block text-xs font-semibold text-[var(--text-secondary)]"
-                >
-                  {t.contact.nameLabel}
-                </label>
+                <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                  <label
+                    htmlFor="contact-name"
+                    className="text-xs font-semibold text-[var(--text-secondary)]"
+                  >
+                    {t.contact.nameLabel}
+                  </label>
+                </div>
                 <input
                   id="contact-name"
                   name="name"
@@ -385,18 +387,20 @@ export function ContactSection() {
               </div>
 
               <div>
-                <label
-                  htmlFor="contact-email"
-                  className="mb-0.5 block text-xs font-semibold text-[var(--text-secondary)]"
-                >
-                  {t.contact.emailLabel}
-                </label>
-                <span
-                  id="contact-email-hint"
-                  className="mb-1 block font-mono text-[10.5px] text-[var(--text-muted)]"
-                >
-                  {t.contact.emailHint}
-                </span>
+                <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="text-xs font-semibold text-[var(--text-secondary)]"
+                  >
+                    {t.contact.emailLabel}
+                  </label>
+                  <span
+                    id="contact-email-hint"
+                    className="font-mono text-[10.5px] text-[var(--text-muted)]"
+                  >
+                    {t.contact.emailHint}
+                  </span>
+                </div>
                 <input
                   id="contact-email"
                   name="email"
