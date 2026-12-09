@@ -214,9 +214,9 @@ export function ContactSection() {
         className="visually-hidden"
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-5">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch">
+        <div className="flex h-full flex-col justify-between gap-4 lg:col-span-5">
+          <div className="grid flex-1 grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
             {contactCards.map((card) => {
               const Icon = card.icon;
               const isCopied = copiedKey === card.key;
@@ -322,18 +322,20 @@ export function ContactSection() {
           </SpotlightCard>
         </div>
 
-        <SpotlightCard className="p-6 sm:p-7 lg:col-span-7">
-          <h3 className="text-lg font-bold text-[var(--text-primary)]">
-            {t.contact.formTitle}
-          </h3>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            {t.contact.formSubtitle}
-          </p>
+        <SpotlightCard className="flex h-full flex-col justify-between p-6 sm:p-7 lg:col-span-7">
+          <div>
+            <h3 className="text-lg font-bold text-[var(--text-primary)]">
+              {t.contact.formTitle}
+            </h3>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {t.contact.formSubtitle}
+            </p>
+          </div>
 
           <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="mt-5 space-y-4"
+            className="mt-5 flex flex-1 flex-col justify-between space-y-4"
           >
             <div className="visually-hidden" aria-hidden="true">
               <label htmlFor="company_website">Company Website</label>

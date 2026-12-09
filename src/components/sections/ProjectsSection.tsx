@@ -199,61 +199,86 @@ export function ProjectsSection({
         {filteredProjects.length > 0 ? (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              {filteredProjects.map((proj) => {
+              {filteredProjects.map((proj, idx) => {
                 const visibleTags = proj.techStack.slice(0, 3);
                 const extraTagCount =
                   proj.techStack.length - visibleTags.length;
+                const isLastOdd =
+                  filteredProjects.length % 2 === 1 &&
+                  idx === filteredProjects.length - 1;
 
                 return (
                   <SpotlightCard
                     key={proj.id}
                     as="article"
-                    className="group flex flex-col justify-between p-6"
+                    className={`group flex flex-col justify-between p-6 ${
+                      isLastOdd ? "md:col-span-2" : ""
+                    }`}
                   >
-                    <div className="space-y-4">
-                      <ProjectPreviewArtwork
-                        projectId={proj.id}
-                        title={pick(proj.title)}
-                        imageUrl={projectImages[proj.id]}
-                      />
-
-                      <div className="space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="badge-sapphire rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
-                            {pick(proj.badge)}
-                          </span>
-                          <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                            {proj.period}
-                          </span>
-                        </div>
-
-                        <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
-                          {pick(proj.title)}
-                        </h3>
-
-                        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
-                          {pick(proj.summary)}
-                        </p>
+                    <div
+                      className={
+                        isLastOdd
+                          ? "grid grid-cols-1 gap-5 md:grid-cols-12 md:items-center"
+                          : "space-y-4"
+                      }
+                    >
+                      <div className={isLastOdd ? "md:col-span-5" : ""}>
+                        <ProjectPreviewArtwork
+                          projectId={proj.id}
+                          title={pick(proj.title)}
+                          imageUrl={projectImages[proj.id]}
+                        />
                       </div>
 
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {proj.impactMetrics.slice(0, 3).map((metric) => (
-                          <div
-                            key={metric.value}
-                            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2"
-                          >
-                            <div className="truncate font-mono text-xs font-extrabold text-[var(--text-primary)]">
-                              {metric.value}
-                            </div>
-                            <div className="truncate text-[10.5px] text-[var(--text-muted)]">
-                              {pick(metric.label)}
-                            </div>
+                      <div
+                        className={
+                          isLastOdd ? "space-y-3 md:col-span-7" : "space-y-4"
+                        }
+                      >
+                        <div className="space-y-2">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="badge-sapphire rounded-full px-2.5 py-0.5 font-mono text-[11px] font-semibold">
+                              {pick(proj.badge)}
+                            </span>
+                            <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                              {proj.period}
+                            </span>
                           </div>
-                        ))}
+
+                          <h3 className="text-base font-bold leading-snug text-[var(--text-primary)] sm:text-lg">
+                            {pick(proj.title)}
+                          </h3>
+
+                          <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                            {pick(proj.summary)}
+                          </p>
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {proj.impactMetrics.slice(0, 3).map((metric) => (
+                            <div
+                              key={metric.value}
+                              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2"
+                            >
+                              <div className="truncate font-mono text-xs font-extrabold text-[var(--text-primary)]">
+                                {metric.value}
+                              </div>
+                              <div className="truncate text-[10.5px] text-[var(--text-muted)]">
+                                {pick(metric.label)}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="mt-5 space-y-3.5 border-t border-[var(--border-subtle)] pt-4">
+                    <div
+                      className={`mt-5 border-t border-[var(--border-subtle)] pt-4 ${
+                        isLastOdd
+                          ? "flex flex-col gap-3 md:flex-row md:items-center md:justify-between"
+                          : "space-y-3.5"
+                      }`}
+                    >
                       <div className="flex flex-wrap items-center gap-1.5">
                         {visibleTags.map((tech) => (
                           <span
