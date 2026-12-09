@@ -35,6 +35,7 @@ export interface UiDictionary {
     title: string;
     bioParagraph1: string;
     bioParagraph2: string;
+    bioParagraph3: string;
     localTimeLabel: string;
     locationValue: string;
     languagesLabel: string;
@@ -231,12 +232,14 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       ],
     },
     about: {
-      eyebrow: "01 · Identity & Architecture",
+      eyebrow: "About Me · Engineering & Data",
       title: "Bridging institutional backend systems with quantitative data science",
       bioParagraph1:
-        "At the Tashkent Branch of Mendeleyev University of Chemical Technology of Russia (MUCTR), I own the end-to-end software and infrastructure lifecycle: from the 4-language official portal and custom administration suite to automated Python ETL synchronizing HEMIS registries, Excel timetables, and biometric FaceID turnstiles.",
+        "I am Muhammadjon Merzaqulov, a Middle Software Engineer at the Tashkent Branch of Mendeleyev University of Chemical Technology of Russia (MUCTR) and a Data Analytics & Computer Science scholar at PDP University. I own the end-to-end software lifecycle: from our 4-language official university portal and custom admin suite to automated Python ETL pipelines reconciling HEMIS registries, Excel timetables, and biometric FaceID turnstiles.",
       bioParagraph2:
-        "Previously at SAIVO and Profi University, and during my Computer Science exchange semester at Nazarbayev University in Astana, I focused on statistical learning (RLDA, MLP, Nested CV), cloud computing, Power BI executive analytics, and domain-adapted NLP.",
+        "Beyond web platforms, I deployed our self-hosted corporate email server (mail.muctr.uz) with full SSL/DNS consolidation, 2FA, brute-force protection, real-time exception monitoring, and automated PostgreSQL backups. Previously, as a Data Analyst at SAIVO and Profi University, I built Python Dash operational consoles, automated recurring Excel validation, and designed executive Power BI dashboards with DAX.",
+      bioParagraph3:
+        "My technical foundation combines project-based Data Science training at Qwasar Silicon Valley and Mohirdev with an international Computer Science exchange semester at Nazarbayev University in Astana (ML Theory: RLDA, MLP, Nested CV; Cloud Computing; Algorithms; Generative AI). I enjoy the complete journey—understanding a real operational question, preparing clean data, and shipping resilient software people rely on.",
       localTimeLabel: "Tashkent Local Time (UTC+5)",
       locationValue: "Tashkent, Uzbekistan",
       languagesLabel: "Spoken Languages",
@@ -447,12 +450,14 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       ],
     },
     about: {
-      eyebrow: "01 · Profil va Yondashuv",
+      eyebrow: "Men haqimda · Muhandislik va Data",
       title: "Korporativ backend arxitekturasini aniq ma'lumotlar tahlili bilan birlashtirib",
       bioParagraph1:
-        "D.I. Mendeleyev nomidagi Rossiya kimyo-texnologiya universiteti (RKTU) Toshkent filialida 4 tilli rasmiy web-portal va maxsus admin paneldan tortib, HEMIS bazasi, Excel reestrlari hamda biometrik FaceID turniketlarni sinxronlovchi Python ETL tizimlarigacha to'liq dasturiy infratuzilmani boshqaraman.",
+        "Men Muhammadjon Merzaqulov — D.I. Mendeleyev nomidagi Rossiya kimyo-texnologiya universiteti (RKTU) Toshkent filialida Middle Software Engineer hamda PDP University Data Analytics yo'nalishi talabasiman. Universitetning 4 tilli rasmiy portali va maxsus admin panelidan tortib, HEMIS bazasi, Excel dars jadvallari va FaceID turniketlarini sinxronlovchi Python ETL tizimlarigacha to'liq ishlab chiqish va qo'llab-quvvatlashga javobgarman.",
       bioParagraph2:
-        " Bunga qadar SAIVO va Profi University jamoalarida analitik dashboardlar (Python Dash, Power BI) yaratdim, Ostonadagi Nazarbayev University almashinuv semestrida esa ML nazariyasi (RLDA, MLP, Nested CV), Cloud Computing va Generative AI yo'nalishlarida chuqurlashdim.",
+        "Shuningdek, korporativ pochta serveri (mail.muctr.uz) va yagona domen infratuzilmasini (muctr-tashkent.uz) SSL/DNS, 2FA, brute-force himoyasi, real-time monitoring hamda avtomatik PostgreSQL zaxiralash bilan yo'lga qo'ydim. Bungacha SAIVO va Profi University jamoalarida Data Analyst sifatida Python Dash operatsion panellari, Excel avtomatizatsiyasi va DAX asosidagi Power BI dashboardlar yaratdim.",
+      bioParagraph3:
+        "Nazariy va amaliy tayyorgarligim Qwasar Silicon Valley hamda Mohirdev Data Science dasturlarini, shuningdek Ostonadagi Nazarbayev University Computer Science almashinuv semestrini (ML nazariyasi: RLDA, MLP, Nested CV; Cloud Computing; Algoritmlar; Generative AI) qamrab oladi. Menga xom ma'lumotdan tortib odamlar kundalik ishonib foydalanadigan barqaror dasturiy yechimgacha bo'lgan to'liq muhandislik yo'li yoqadi.",
       localTimeLabel: "Toshkent vaqti (UTC+5)",
       locationValue: "Toshkent, O'zbekiston",
       languagesLabel: "Muloqot tillari",
@@ -663,12 +668,14 @@ export const UI_COPY: Record<Locale, UiDictionary> = {
       ],
     },
     about: {
-      eyebrow: "01 · Профиль и Архитектура",
+      eyebrow: "Обо мне · Инженерия и Данные",
       title: "На стыке надёжного бэкенда и количественной аналитики данных",
       bioParagraph1:
-        "В Ташкентском филиале РХТУ им. Д.И. Менделеева я отвечаю за полный цикл веб-разработки и инфраструктуры: от официального 4-язычного портала и кастомной админ-панели до Python ETL-пайплайнов, синхронизирующих базы HEMIS, Excel-реестры расписаний и биометрические турникеты FaceID.",
+        "Я Мухаммаджон Мерзакулов — Middle Software Engineer в Ташкентском филиале РХТУ им. Д.И. Менделеева и студент направления Data Analytics в PDP University. Отвечаю за полный цикл разработки и поддержки систем: от 4-язычного портала и кастомной админ-панели до Python ETL-конвейеров, синхронизирующих базы HEMIS, расписания Excel и биометрические турникеты FaceID.",
       bioParagraph2:
-        "Ранее в SAIVO и Profi University разрабатывал операционные дашборды на Python Dash и Power BI, а в рамках семестра по обмену в Nazarbayev University (Астана) углублённо изучал теорию машинного обучения (RLDA, MLP, Nested CV), облачные вычисления и Generative AI.",
+        "Развернул корпоративный почтовый сервер mail.muctr.uz и единый доменный контур с полной настройкой SSL/DNS, 2FA, защитой от brute-force, мониторингом ошибок и авто-бэкапами PostgreSQL. Ранее в SAIVO и Profi University работал аналитиком данных — создавал дашборды на Python Dash, автоматизацию Excel и отчёты Power BI на DAX.",
+      bioParagraph3:
+        "Моя подготовка объединяет проектное обучение Data Science в Qwasar Silicon Valley и Mohirdev, а также семестр по обмену в Nazarbayev University (Астана): теория ML (RLDA, MLP, Nested CV), облачные вычисления, алгоритмы и Generative AI. Мне близок полный инженерный цикл — от сырых данных к надёжным системам и ясным решениям.",
       localTimeLabel: "Время в Ташкенте (UTC+5)",
       locationValue: "Ташкент, Узбекистан",
       languagesLabel: "Языки",

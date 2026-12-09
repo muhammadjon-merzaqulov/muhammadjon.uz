@@ -18,9 +18,9 @@ import {
   GitFork,
   Github,
   Star,
-  Trophy,
-  Users,
 } from "lucide-react";
+
+type TelemetryTab = "commits" | "repos" | "velocity";
 
 const HEAT_CELL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
   0: "bg-[var(--bg-elevated)] border-[var(--border-subtle)]",
@@ -61,6 +61,7 @@ export function StackGitHubSection({
 }) {
   const { t, pick, locale } = useLanguage();
   const [activeGroupIdx, setActiveGroupIdx] = useState(0);
+  const [telemetryTab, setTelemetryTab] = useState<TelemetryTab>("commits");
   const [hoveredDay, setHoveredDay] = useState<GitHubContributionDay | null>(
     null
   );
@@ -89,7 +90,6 @@ export function StackGitHubSection({
 
   const currentGroup = SKILL_GROUPS[activeGroupIdx];
 
-  // Build month markers aligned to the 53-week columns
   const monthLabels = useMemo(() => {
     const labels: { col: number; label: string }[] = [];
     let lastMonth = "";
@@ -121,6 +121,36 @@ export function StackGitHubSection({
       : locale === "ru"
         ? `${snapshot.calendar.total.toLocaleString("en-US")} вкладов (${formatShortDate(snapshot.calendar.from)} – ${formatShortDate(snapshot.calendar.to)})`
         : `${snapshot.calendar.total.toLocaleString("en-US")} contributions (${formatShortDate(snapshot.calendar.from)} – ${formatShortDate(snapshot.calendar.to)})`;
+
+  const telemetryTabs: { id: TelemetryTab; label: string }[] = [
+    {
+      id: "commits",
+      label:
+        locale === "uz"
+          ? "So'nggi Commitlar"
+          : locale === "ru"
+            ? "Последние коммиты"
+            : "Latest Commits",
+    },
+    {
+      id: "repos",
+      label:
+        locale === "uz"
+          ? "Top Repozitoriylar"
+          : locale === "ru"
+            ? "Топ репозиториев"
+            : "Top Repositories",
+    },
+    {
+      id: "velocity",
+      label:
+        locale === "uz"
+          ? "Oylik Dinamika va Tillar"
+          : locale === "ru"
+            ? "Динамика и Языки"
+            : "Monthly Velocity & Languages",
+    },
+  ];
 
   return (
     <section
@@ -186,7 +216,7 @@ export function StackGitHubSection({
             <p className="text-sm text-[var(--text-secondary)]">
               {pick(currentGroup.description)}
             </p>
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {currentGroup.items.map((skill) => (
                 <SpotlightCard key={skill.name} className="p-5">
                   <div className="flex items-start justify-between gap-3">
@@ -209,7 +239,7 @@ export function StackGitHubSection({
           </div>
         </div>
 
-        {/* PART B: Live GitHub Telemetry, Real 53-Week Calendar & Stats */}
+        {/* PART B: Streamlined GitHub Telemetry (4 Key Cards + 53-Week Calendar + 3-Tab Switcher) */}
         <div id="github" className="scroll-mt-24 space-y-5">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2.5">
@@ -220,9 +250,6 @@ export function StackGitHubSection({
                 {snapshot.isFallback
                   ? t.github.cachedSnapshot
                   : t.github.liveSynced}
-              </span>
-              <span className="font-mono text-xs text-[var(--text-muted)]">
-                Member since {formatShortDate(snapshot.stats.memberSince)}
               </span>
             </div>
 
@@ -238,90 +265,72 @@ export function StackGitHubSection({
             </a>
           </div>
 
-          {/* 6-Card Executive GitHub Stats Strip */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <SpotlightCard className="p-4">
-              <CalendarDays className="h-4 w-4 text-accent-emerald" />
-              <div className="mt-2 font-mono text-xl font-extrabold text-[var(--text-primary)]">
+          {/* 4 Balanced GitHub Stat Cards */}
+          <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[var(--text-muted)]">
+                  Yearly Contributions
+                </span>
+                <CalendarDays className="h-4 w-4 text-accent-emerald" />
+              </div>
+              <div className="mt-2 font-mono text-2xl font-extrabold text-[var(--text-primary)]">
                 {snapshot.calendar.total.toLocaleString("en-US")}
               </div>
-              <div className="mt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
-                Yearly Contributions
-              </div>
-              <div className="mt-1 font-mono text-[10px] text-accent-emerald">
+              <div className="mt-1 font-mono text-[11px] text-accent-emerald">
                 {snapshot.stats.activeDays} active days
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="p-4">
-              <Flame className="h-4 w-4 text-accent-amber" />
-              <div className="mt-2 font-mono text-xl font-extrabold text-[var(--text-primary)]">
-                {snapshot.stats.longestStreak.length}d
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[var(--text-muted)]">
+                  Longest Streak
+                </span>
+                <Flame className="h-4 w-4 text-accent-amber" />
               </div>
-              <div className="mt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
-                Longest Streak
+              <div className="mt-2 font-mono text-2xl font-extrabold text-[var(--text-primary)]">
+                {snapshot.stats.longestStreak.length} days
               </div>
-              <div className="mt-1 truncate font-mono text-[10px] text-[var(--text-muted)]">
-                {snapshot.stats.longestStreak.from
-                  ? `${snapshot.stats.longestStreak.from.slice(5)} → ${snapshot.stats.longestStreak.to?.slice(5)}`
-                  : "—"}
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="p-4">
-              <Trophy className="h-4 w-4 text-accent-sapphire" />
-              <div className="mt-2 font-mono text-xl font-extrabold text-[var(--text-primary)]">
-                {snapshot.stats.busiestDay?.count ?? 0}
-              </div>
-              <div className="mt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
-                Busiest Single Day
-              </div>
-              <div className="mt-1 font-mono text-[10px] text-accent-sapphire">
-                {snapshot.stats.busiestDay?.date ?? "—"}
+              <div className="mt-1 truncate font-mono text-[11px] text-[var(--text-muted)]">
+                Peak day: {snapshot.stats.busiestDay?.count ?? 0} (
+                {snapshot.stats.busiestDay?.date ?? "—"})
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="p-4">
-              <Github className="h-4 w-4 text-accent-sapphire" />
-              <div className="mt-2 font-mono text-xl font-extrabold text-[var(--text-primary)]">
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[var(--text-muted)]">
+                  {t.github.reposLabel}
+                </span>
+                <Github className="h-4 w-4 text-accent-sapphire" />
+              </div>
+              <div className="mt-2 font-mono text-2xl font-extrabold text-[var(--text-primary)]">
                 {snapshot.stats.publicRepos}
               </div>
-              <div className="mt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
-                {t.github.reposLabel}
-              </div>
-              <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
-                {snapshot.stats.totalForks} forks
+              <div className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                Since {formatShortDate(snapshot.stats.memberSince)}
               </div>
             </SpotlightCard>
 
-            <SpotlightCard className="p-4">
-              <Star className="h-4 w-4 text-accent-amber" />
-              <div className="mt-2 font-mono text-xl font-extrabold text-[var(--text-primary)]">
-                {snapshot.stats.totalStars}
+            <SpotlightCard className="p-4 sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-[var(--text-muted)]">
+                  {t.github.starsLabel} &amp; {t.github.followersLabel}
+                </span>
+                <Star className="h-4 w-4 text-accent-amber" />
               </div>
-              <div className="mt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
-                {t.github.starsLabel}
+              <div className="mt-2 font-mono text-2xl font-extrabold text-[var(--text-primary)]">
+                {snapshot.stats.totalStars} ★ · {snapshot.stats.followers}
               </div>
-              <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
-                Public repos
-              </div>
-            </SpotlightCard>
-
-            <SpotlightCard className="p-4">
-              <Users className="h-4 w-4 text-accent-emerald" />
-              <div className="mt-2 font-mono text-xl font-extrabold text-[var(--text-primary)]">
-                {snapshot.stats.followers}
-              </div>
-              <div className="mt-0.5 text-[11.5px] font-medium text-[var(--text-muted)]">
-                {t.github.followersLabel}
-              </div>
-              <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
-                {snapshot.stats.following} following
+              <div className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                {snapshot.stats.totalForks} forks · {snapshot.stats.following}{" "}
+                following
               </div>
             </SpotlightCard>
           </div>
 
-          {/* Real 53-Week Contribution Calendar + Monthly Velocity */}
+          {/* 53-Week Real Calendar + Clean 3-Tab Switcher */}
           <SpotlightCard className="p-5 sm:p-6">
             <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
               <div>
@@ -349,10 +358,8 @@ export function StackGitHubSection({
               </div>
             </div>
 
-            {/* Official 53-Week Sunday-First Calendar */}
             <div className="overflow-x-auto pb-2">
               <div className="inline-block min-w-[720px]">
-                {/* Month Headers */}
                 <div className="relative mb-1.5 ml-8 h-4 font-mono text-[10px] text-[var(--text-muted)]">
                   {monthLabels.map((m) => (
                     <span
@@ -366,7 +373,6 @@ export function StackGitHubSection({
                 </div>
 
                 <div className="flex items-start gap-2">
-                  {/* Weekday Labels */}
                   <div className="grid grid-rows-7 gap-[3px] pt-[1px] font-mono text-[10px] text-[var(--text-muted)]">
                     <span className="h-[11px] leading-[11px]" />
                     <span className="h-[11px] leading-[11px]">Mon</span>
@@ -377,7 +383,6 @@ export function StackGitHubSection({
                     <span className="h-[11px] leading-[11px]" />
                   </div>
 
-                  {/* 53 x 7 Matrix */}
                   <div
                     role="img"
                     aria-label={calTitle}
@@ -403,184 +408,190 @@ export function StackGitHubSection({
               </div>
             </div>
 
-            {/* 12-Month Contribution Velocity Bar Chart + Language Breakdown */}
-            <div className="mt-5 grid grid-cols-1 gap-5 border-t border-[var(--border-subtle)] pt-5 lg:grid-cols-12">
-              <div className="lg:col-span-6">
-                <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  <span>Monthly Contribution Velocity</span>
-                  <span>
-                    Current Streak: {snapshot.stats.currentStreak.length}d
-                  </span>
-                </div>
-                <div className="flex h-20 items-end gap-1.5">
-                  {snapshot.stats.monthly.map((bucket) => {
-                    const heightPct = Math.max(
-                      8,
-                      Math.round((bucket.count / maxMonthlyCount) * 100)
-                    );
-                    return (
-                      <div
-                        key={bucket.month}
-                        className="group flex flex-1 flex-col items-center gap-1"
-                        title={`${bucket.month}: ${bucket.count} contributions${bucket.partial ? " (in progress)" : ""}`}
-                      >
-                        <div className="flex h-14 w-full items-end">
-                          <div
-                            style={{ height: `${heightPct}%` }}
-                            className={`w-full rounded-t ${
-                              bucket.partial
-                                ? "bg-[var(--accent-sapphire)]"
-                                : "bg-[var(--accent-emerald)]/80"
-                            }`}
-                          />
+            {/* 3-Tab Switcher below Calendar */}
+            <div className="mt-5 border-t border-[var(--border-subtle)] pt-4">
+              <div
+                role="tablist"
+                aria-label="GitHub Details"
+                className="mb-4 flex flex-wrap gap-1.5"
+              >
+                {telemetryTabs.map((tab) => {
+                  const active = telemetryTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={active}
+                      onClick={() => setTelemetryTab(tab.id)}
+                      className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
+                        active
+                          ? "badge-sapphire"
+                          : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {telemetryTab === "commits" ? (
+                <ul className="divide-y divide-[var(--border-subtle)]">
+                  {snapshot.recentCommits.slice(0, 4).map((commit) => (
+                    <li
+                      key={`${commit.repoName}-${commit.shortSha}`}
+                      className="py-2.5 first:pt-0 last:pb-0"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0 text-accent-emerald" />
+                            <a
+                              href={commit.repoUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-mono text-xs font-bold text-accent-sapphire hover:underline"
+                            >
+                              {commit.repoName}
+                            </a>
+                            <a
+                              href={commit.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            >
+                              {commit.shortSha}
+                            </a>
+                          </div>
+                          <p className="truncate text-xs text-[var(--text-secondary)] sm:text-sm">
+                            {commit.message}
+                          </p>
                         </div>
-                        <span className="font-mono text-[9.5px] text-[var(--text-muted)]">
-                          {formatMonthAbbr(bucket.month)}
+                        <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
+                          {formatShortDate(commit.date)}
                         </span>
                       </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between lg:col-span-6">
-                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  {t.github.languagesTitle}
-                </div>
-
-                <div className="my-3 flex h-3 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
-                  {snapshot.topLanguages.map((lang) => (
-                    <div
-                      key={lang.name}
-                      style={{
-                        width: `${lang.percentage}%`,
-                        backgroundColor: lang.color,
-                      }}
-                      title={`${lang.name}: ${lang.percentage}%`}
-                    />
+                    </li>
                   ))}
-                </div>
+                </ul>
+              ) : null}
 
-                <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
-                  {snapshot.topLanguages.map((lang) => (
-                    <div key={lang.name} className="flex items-center gap-1.5">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full"
-                        style={{ backgroundColor: lang.color }}
-                      />
-                      <span className="font-semibold text-[var(--text-secondary)]">
-                        {lang.name}
-                      </span>
-                      <span className="font-mono text-[var(--text-muted)]">
-                        {lang.percentage}%
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </SpotlightCard>
-
-          {/* Bottom Row: Latest Verified Commits + Top Public Repositories */}
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            <SpotlightCard className="p-5 lg:col-span-7">
-              <div className="mb-3.5 flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  {t.github.commitsTitle}
-                </h4>
-                <span className="font-mono text-[11px] text-accent-emerald">
-                  ISR · 1h
-                </span>
-              </div>
-
-              <ul className="divide-y divide-[var(--border-subtle)]">
-                {snapshot.recentCommits.map((commit) => (
-                  <li
-                    key={`${commit.repoName}-${commit.shortSha}`}
-                    className="py-2.5 first:pt-0 last:pb-0"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0 text-accent-emerald" />
-                          <a
-                            href={commit.repoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-mono text-xs font-bold text-accent-sapphire hover:underline"
-                          >
-                            {commit.repoName}
-                          </a>
-                          <a
-                            href={commit.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-1.5 py-0.5 font-mono text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                          >
-                            {commit.shortSha}
-                          </a>
-                        </div>
-                        <p className="truncate text-xs text-[var(--text-secondary)] sm:text-sm">
-                          {commit.message}
-                        </p>
-                      </div>
-                      <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)]">
-                        {formatShortDate(commit.date)}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </SpotlightCard>
-
-            <SpotlightCard className="p-5 lg:col-span-5">
-              <div className="mb-3.5 flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  Top Public Repositories
-                </h4>
-                <span className="font-mono text-[11px] text-accent-sapphire">
-                  Stars &amp; Activity
-                </span>
-              </div>
-
-              <ul className="space-y-2.5">
-                {snapshot.topRepos.slice(0, 5).map((repo) => (
-                  <li key={repo.name}>
+              {telemetryTab === "repos" ? (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {snapshot.topRepos.slice(0, 6).map((repo) => (
                     <a
+                      key={repo.name}
                       href={repo.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-start justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 transition hover:border-[var(--border-strong)]"
+                      className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 transition hover:border-[var(--border-strong)]"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 font-mono text-xs font-bold text-accent-sapphire">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 truncate font-mono text-xs font-bold text-accent-sapphire">
                           <FolderGit2 className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">{repo.name}</span>
-                        </div>
-                        {repo.language ? (
-                          <span className="mt-1 inline-block font-mono text-[10.5px] text-[var(--text-muted)]">
-                            {repo.language} · Updated{" "}
-                            {formatShortDate(repo.pushedAt)}
+                        </span>
+                        <span className="inline-flex shrink-0 items-center gap-2 font-mono text-[11px] text-[var(--text-muted)]">
+                          <span className="inline-flex items-center gap-0.5">
+                            <Star className="h-3 w-3 text-accent-amber" />
+                            {repo.stars}
                           </span>
-                        ) : null}
+                          <span className="inline-flex items-center gap-0.5">
+                            <GitFork className="h-3 w-3" />
+                            {repo.forks}
+                          </span>
+                        </span>
                       </div>
-
-                      <div className="flex shrink-0 items-center gap-2.5 font-mono text-xs text-[var(--text-muted)]">
-                        <span className="inline-flex items-center gap-1">
-                          <Star className="h-3 w-3 text-accent-amber" />
-                          {repo.stars}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <GitFork className="h-3 w-3" />
-                          {repo.forks}
-                        </span>
+                      <div className="mt-2 font-mono text-[10.5px] text-[var(--text-muted)]">
+                        {repo.language ?? "Mixed"} ·{" "}
+                        {formatShortDate(repo.pushedAt)}
                       </div>
                     </a>
-                  </li>
-                ))}
-              </ul>
-            </SpotlightCard>
-          </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {telemetryTab === "velocity" ? (
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-6">
+                    <div className="mb-2.5 flex items-center justify-between font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      <span>12-Month Velocity</span>
+                      <span>
+                        Current Streak: {snapshot.stats.currentStreak.length}d
+                      </span>
+                    </div>
+                    <div className="flex h-20 items-end gap-1.5">
+                      {snapshot.stats.monthly.map((bucket) => {
+                        const heightPct = Math.max(
+                          8,
+                          Math.round((bucket.count / maxMonthlyCount) * 100)
+                        );
+                        return (
+                          <div
+                            key={bucket.month}
+                            className="flex flex-1 flex-col items-center gap-1"
+                            title={`${bucket.month}: ${bucket.count} contributions${bucket.partial ? " (in progress)" : ""}`}
+                          >
+                            <div className="flex h-14 w-full items-end">
+                              <div
+                                style={{ height: `${heightPct}%` }}
+                                className={`w-full rounded-t ${
+                                  bucket.partial
+                                    ? "bg-[var(--accent-sapphire)]"
+                                    : "bg-[var(--accent-emerald)]/80"
+                                }`}
+                              />
+                            </div>
+                            <span className="font-mono text-[9.5px] text-[var(--text-muted)]">
+                              {formatMonthAbbr(bucket.month)}
+                            </span>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-between lg:col-span-6">
+                    <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      {t.github.languagesTitle}
+                    </div>
+                    <div className="my-3 flex h-3 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                      {snapshot.topLanguages.map((lang) => (
+                        <div
+                          key={lang.name}
+                          style={{
+                            width: `${lang.percentage}%`,
+                            backgroundColor: lang.color,
+                          }}
+                          title={`${lang.name}: ${lang.percentage}%`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
+                      {snapshot.topLanguages.map((lang) => (
+                        <div
+                          key={lang.name}
+                          className="flex items-center gap-1.5"
+                        >
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: lang.color }}
+                          />
+                          <span className="font-semibold text-[var(--text-secondary)]">
+                            {lang.name}
+                          </span>
+                          <span className="font-mono text-[var(--text-muted)]">
+                            {lang.percentage}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          </SpotlightCard>
         </div>
       </div>
     </section>

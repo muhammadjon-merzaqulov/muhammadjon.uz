@@ -73,15 +73,96 @@ export function HeroIdentitySection({
       id="overview"
       className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-8 pb-14 sm:pt-12 sm:pb-18"
     >
-      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
-        {/* Left 7 Columns: Executive Headline, Value Proposition & CTAs */}
+      {/* Split Hero: Portrait Card FIRST on Mobile (order-first), RIGHT on Desktop (lg:order-2) */}
+      <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+        {/* Large Portrait & Live Identity Card */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: "easeOut" }}
-          className="flex flex-col justify-between space-y-6 lg:col-span-7"
+          transition={{ duration: 0.4 }}
+          className="order-first lg:order-2 lg:col-span-5"
         >
-          <div className="space-y-4">
+          <SpotlightCard className="flex h-full flex-col justify-between p-4 sm:p-5">
+            {/* Large 240–288px Portrait Frame */}
+            {avatarUrl ? (
+              <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-[var(--accent-emerald-border)] shadow-md sm:h-72">
+                <Image
+                  src={avatarUrl}
+                  alt={PROFILE.fullName}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 440px"
+                  className="object-cover object-[50%_20%]"
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-base font-extrabold tracking-tight text-white">
+                        {PROFILE.fullName}
+                      </p>
+                      <p className="font-mono text-[11px] text-emerald-300">
+                        Middle SWE · MUCTR Tashkent
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-white/20 bg-black/50 px-2.5 py-1 font-mono text-[10.5px] font-semibold text-white backdrop-blur-sm">
+                      Tashkent, UZ
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="flex h-64 w-full items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] sm:h-72">
+                <BrandLogo size={64} withFrame={false} />
+              </div>
+            )}
+
+            {/* Live Tashkent Clock & Spoken Languages */}
+            <div className="mt-4 space-y-3">
+              <div className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5">
+                <div className="flex items-center gap-2">
+                  <Clock
+                    className="h-4 w-4 text-accent-emerald"
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-medium text-[var(--text-muted)]">
+                    {t.about.localTimeLabel}
+                  </span>
+                </div>
+                <span
+                  suppressHydrationWarning
+                  className="font-mono text-base font-extrabold tracking-wider text-[var(--text-primary)]"
+                >
+                  {tashkentTime}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                {SPOKEN_LANGUAGES.map((lang) => (
+                  <div
+                    key={lang.code}
+                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-center"
+                  >
+                    <div className="text-xs font-bold text-[var(--text-primary)]">
+                      {pick(lang.name)}
+                    </div>
+                    <div className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--text-muted)]">
+                      {pick(lang.level)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </SpotlightCard>
+        </motion.div>
+
+        {/* Headline, Value Proposition & CTAs */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.06 }}
+          className="order-2 flex flex-col justify-between space-y-6 lg:order-1 lg:col-span-7"
+        >
+          <div className="space-y-5">
             <div className="badge-emerald inline-flex items-center gap-2.5 rounded-full px-3.5 py-1.5 text-xs font-semibold">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[var(--accent-emerald)] opacity-75" />
@@ -90,24 +171,46 @@ export function HeroIdentitySection({
               <span>{t.hero.availability}</span>
             </div>
 
-            <div className="space-y-3">
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent-sapphire">
-                {t.hero.greeting} · {pick(PROFILE.title)}
-              </p>
+            <div className="space-y-3.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="font-mono text-xs font-bold uppercase tracking-widest text-accent-sapphire">
+                  {t.hero.greeting}
+                </span>
+                <span className="text-[var(--text-muted)]">·</span>
+                <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-muted)]">
+                  <MapPin className="h-3.5 w-3.5 text-accent-emerald" />
+                  {t.about.locationValue}
+                </span>
+              </div>
+
               <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-5xl lg:leading-[1.1]">
                 {t.hero.headlinePrefix}
                 <span className="text-gradient-accent">
                   {t.hero.headlineAccent}
                 </span>
               </h1>
-              <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+
+              <p className="max-w-2xl text-base leading-relaxed text-[var(--text-secondary)] sm:text-lg">
                 {t.hero.description}
               </p>
+            </div>
+
+            {/* Quick Institutional Highlights */}
+            <div className="flex flex-wrap gap-2">
+              <span className="badge-sapphire inline-flex items-center gap-1.5 rounded-lg px-3 py-1 font-mono text-xs font-semibold">
+                <Building2 className="h-3.5 w-3.5" />
+                MUCTR Tashkent
+              </span>
+              <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 font-mono text-xs font-medium text-[var(--text-secondary)]">
+                Nazarbayev University Exchange
+              </span>
+              <span className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3 py-1 font-mono text-xs font-medium text-[var(--text-secondary)]">
+                PDP University
+              </span>
             </div>
           </div>
 
           <div className="space-y-4">
-            {/* Primary CTAs */}
             <div className="flex flex-wrap items-center gap-2.5">
               <a
                 href="#projects"
@@ -156,7 +259,6 @@ export function HeroIdentitySection({
               </button>
             </div>
 
-            {/* Verified Channels Bar */}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border-subtle)] pt-3.5 text-xs font-medium text-[var(--text-muted)]">
               <a
                 href={PROFILE.githubUrl}
@@ -200,140 +302,65 @@ export function HeroIdentitySection({
             </div>
           </div>
         </motion.div>
-
-        {/* Right 5 Columns: Real Portrait, MUCTR Role, Live Tashkent Clock & Languages */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.08 }}
-          className="lg:col-span-5"
-        >
-          <SpotlightCard className="flex h-full flex-col justify-between p-5 sm:p-6">
-            {/* Portrait & Identity Header */}
-            <div className="flex items-center gap-4">
-              {avatarUrl ? (
-                <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl border-2 border-[var(--accent-emerald-border)] shadow-md sm:h-28 sm:w-28">
-                  <Image
-                    src={avatarUrl}
-                    alt={PROFILE.fullName}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 96px, 112px"
-                    className="object-cover"
-                  />
-                </div>
-              ) : (
-                <BrandLogo size={44} className="h-24 w-24 rounded-2xl" />
-              )}
-
-              <div className="min-w-0 space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <BrandLogo size={16} withFrame={false} />
-                  <span className="truncate font-mono text-xs font-semibold text-accent-emerald">
-                    muhammadjon.uz
-                  </span>
-                </div>
-                <h2 className="truncate text-lg font-extrabold tracking-tight text-[var(--text-primary)] sm:text-xl">
-                  {PROFILE.fullName}
-                </h2>
-                <div className="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-accent-sapphire" />
-                  <span className="truncate">{t.about.locationValue}</span>
-                </div>
-                <div className="badge-sapphire inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold">
-                  <Building2 className="h-3 w-3 shrink-0" />
-                  <span className="truncate">SWE @ MUCTR Tashkent</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Tashkent Telemetry Clock */}
-            <div className="my-4 flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-3">
-              <div>
-                <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                  {t.about.localTimeLabel}
-                </div>
-                <div
-                  suppressHydrationWarning
-                  className="mt-0.5 font-mono text-2xl font-extrabold tracking-wider text-[var(--text-primary)]"
-                >
-                  {tashkentTime}
-                </div>
-              </div>
-              <div className="text-right">
-                <Clock
-                  className="ml-auto h-4 w-4 text-accent-emerald"
-                  aria-hidden="true"
-                />
-                <span className="mt-1 block font-mono text-[11px] font-semibold text-accent-emerald">
-                  UTC+05:00
-                </span>
-              </div>
-            </div>
-
-            {/* Spoken Languages Compact Strip */}
-            <div>
-              <div className="mb-2 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                <span>{t.about.languagesLabel}</span>
-                <span className="font-mono">PDP · Nazarbayev Exchange</span>
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {SPOKEN_LANGUAGES.map((lang) => (
-                  <div
-                    key={lang.code}
-                    className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-2.5 py-2 text-center"
-                  >
-                    <div className="text-xs font-bold text-[var(--text-primary)]">
-                      {pick(lang.name)}
-                    </div>
-                    <div className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--text-muted)]">
-                      {pick(lang.level)}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </SpotlightCard>
-        </motion.div>
       </div>
 
-      {/* Bottom 4-Card Core Engineering Pillars + Quantified Proof */}
-      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {t.about.focusAreas.map((area, idx) => {
-          const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
-          const stat = t.hero.stats[idx];
-          return (
-            <SpotlightCard
-              key={area.title}
-              className="flex flex-col justify-between p-5"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="badge-sapphire inline-flex h-8 w-8 items-center justify-center rounded-lg">
+      {/* Dedicated, Spacious About Me Block */}
+      <SpotlightCard className="mt-10 p-6 sm:p-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <div className="space-y-1.5">
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent-emerald">
+                {t.about.eyebrow}
+              </p>
+              <h2 className="text-xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-2xl">
+                {t.about.title}
+              </h2>
+            </div>
+
+            <div className="space-y-4 text-sm leading-7 text-[var(--text-secondary)] sm:text-[15px]">
+              <p>{t.about.bioParagraph1}</p>
+              <p>{t.about.bioParagraph2}</p>
+              <p>{t.about.bioParagraph3}</p>
+            </div>
+          </div>
+
+          <div className="space-y-3 lg:col-span-5">
+            <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              {t.about.focusTitle}
+            </h3>
+
+            {t.about.focusAreas.map((area, idx) => {
+              const Icon = PILLAR_ICONS[idx % PILLAR_ICONS.length];
+              const stat = t.hero.stats[idx];
+              return (
+                <div
+                  key={area.title}
+                  className="flex items-start gap-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5"
+                >
+                  <span className="badge-sapphire mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg">
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
-                  {stat ? (
-                    <span className="font-mono text-base font-extrabold text-gradient-accent">
-                      {stat.value}
-                    </span>
-                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <h4 className="text-sm font-bold text-[var(--text-primary)]">
+                        {area.title}
+                      </h4>
+                      {stat ? (
+                        <span className="shrink-0 font-mono text-xs font-extrabold text-accent-emerald">
+                          {stat.value}
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                      {area.desc}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="mt-3 text-sm font-bold text-[var(--text-primary)]">
-                  {area.title}
-                </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)]">
-                  {area.desc}
-                </p>
-              </div>
-              {stat ? (
-                <div className="mt-3 border-t border-[var(--border-subtle)] pt-2.5 font-mono text-[11px] text-[var(--text-secondary)]">
-                  {stat.sub}
-                </div>
-              ) : null}
-            </SpotlightCard>
-          );
-        })}
-      </div>
+              );
+            })}
+          </div>
+        </div>
+      </SpotlightCard>
     </section>
   );
 }
