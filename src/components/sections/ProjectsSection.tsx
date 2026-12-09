@@ -121,7 +121,7 @@ export function ProjectsSection({
       <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div className="space-y-2">
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent-emerald">
-            02 · {t.projects.eyebrow.replace(/^03 · /, "")}
+            03 · {t.projects.eyebrow.replace(/^03 · /, "")}
           </p>
           <h2 className="max-w-3xl text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {t.projects.title}

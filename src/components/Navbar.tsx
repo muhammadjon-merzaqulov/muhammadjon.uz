@@ -18,8 +18,8 @@ import {
 
 const SECTION_IDS = [
   "overview",
-  "projects",
   "experience",
+  "projects",
   "education",
   "stack",
   "contact",
@@ -88,8 +88,8 @@ export function Navbar({ isSubpage = false }: { isSubpage?: boolean }) {
 
   const navLinks = [
     { id: "overview", label: t.nav.about },
-    { id: "projects", label: t.nav.projects },
     { id: "experience", label: t.timeline.filterWork },
+    { id: "projects", label: t.nav.projects },
     { id: "education", label: t.timeline.filterEducation },
     { id: "stack", label: t.nav.skills },
     { id: "contact", label: t.nav.contact },

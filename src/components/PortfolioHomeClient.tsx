@@ -37,14 +37,14 @@ export function PortfolioHomeClient({
         {/* 01 · Split Executive Hero & Identity Console */}
         <HeroIdentitySection avatarUrl={assets.avatarUrl} />
 
-        {/* 02 · Visual Flagship Systems, ML Benchmark Leaderboard & Archive */}
+        {/* 02 · Dedicated Professional Work Experience */}
+        <WorkExperienceSection />
+
+        {/* 03 · Visual Flagship Systems, ML Benchmark Leaderboard & Archive */}
         <ProjectsSection
           projectImages={assets.projectImages}
           onSelectProject={setSelectedProject}
         />
-
-        {/* 03 · Dedicated Professional Work Experience */}
-        <WorkExperienceSection />
 
         {/* 04 · Academic Formation & Verified Certifications */}
         <EducationCertsSection />

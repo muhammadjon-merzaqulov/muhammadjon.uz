@@ -175,20 +175,20 @@ export function CommandPalette({ onOpenProject }: CommandPaletteProps) {
         onSelect: () => jumpToSection("overview"),
       },
       {
-        id: "nav-projects",
-        group: "navigate",
-        label: t.nav.projects,
-        keywords: "projects case studies ml labs power bi",
-        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
-        onSelect: () => jumpToSection("projects"),
-      },
-      {
         id: "nav-experience",
         group: "navigate",
         label: t.timeline.filterWork,
         keywords: "experience work muctr saivo profi",
         icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
         onSelect: () => jumpToSection("experience"),
+      },
+      {
+        id: "nav-projects",
+        group: "navigate",
+        label: t.nav.projects,
+        keywords: "projects case studies ml labs power bi",
+        icon: <Navigation className="h-4 w-4 text-accent-emerald" />,
+        onSelect: () => jumpToSection("projects"),
       },
       {
         id: "nav-education",

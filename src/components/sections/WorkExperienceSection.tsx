@@ -26,7 +26,7 @@ export function WorkExperienceSection() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="mb-9 space-y-2">
           <p className="font-mono text-xs font-bold uppercase tracking-widest text-accent-sapphire">
-            03 · {t.timeline.filterWork}
+            02 · {t.timeline.filterWork}
           </p>
           <h2 className="text-2xl font-extrabold tracking-tight text-[var(--text-primary)] sm:text-3xl">
             {sectionTitle}
