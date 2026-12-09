@@ -377,17 +377,21 @@ dialog[open]::backdrop {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 8.5mm 11mm;
+    margin: 10mm 12mm;
   }
 
   html,
-  body {
+  html.dark,
+  body,
+  main {
     background: #ffffff !important;
-    color: #09090b !important;
-    font-size: 9.2pt !important;
-    line-height: 1.32 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    background-image: none !important;
+    color: #111827 !important;
+    font-size: 9.4pt !important;
+    line-height: 1.36 !important;
+    color-scheme: light !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .no-print {
@@ -397,12 +401,13 @@ dialog[open]::backdrop {
   .cv-print-sheet {
     box-shadow: none !important;
     border: none !important;
+    border-radius: 0 !important;
     padding: 0 !important;
     margin: 0 !important;
     max-width: 100% !important;
     width: 100% !important;
     background: #ffffff !important;
-    color: #09090b !important;
+    color: #111827 !important;
   }
 
   .cv-avoid-break {
