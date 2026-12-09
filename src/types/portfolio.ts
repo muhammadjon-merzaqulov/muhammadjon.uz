@@ -133,7 +133,7 @@ export interface GitHubCommitItem {
   url: string;
 }
 
-export interface GitHubRepoStat {
+export interface GitHubRepoCard {
   name: string;
   url: string;
   description: string | null;
@@ -143,21 +143,74 @@ export interface GitHubRepoStat {
   pushedAt: string;
 }
 
-export interface GitHubLiveSnapshot {
-  username: string;
-  profileUrl: string;
+export interface GitHubContributionDay {
+  /** ISO date, UTC (YYYY-MM-DD) */
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface GitHubCalendar {
+  /** graphql = official profile contribution calendar; rest-commits = public commits aggregated per day */
+  source: "graphql" | "rest-commits";
+  from: string;
+  to: string;
+  total: number;
+  /** 53 columns (Sunday-first); the last column may be partial */
+  weeks: GitHubContributionDay[][];
+}
+
+export interface GitHubMonthlyBucket {
+  /** YYYY-MM */
+  month: string;
+  count: number;
+  /** true for the current, still-running month */
+  partial: boolean;
+}
+
+export interface GitHubStreak {
+  length: number;
+  from: string | null;
+  to: string | null;
+}
+
+export interface GitHubStats {
+  memberSince: string;
   publicRepos: number;
   followers: number;
   following: number;
   totalStars: number;
+  totalForks: number;
+  activeDays: number;
+  rangeDays: number;
+  longestStreak: GitHubStreak;
+  currentStreak: GitHubStreak;
+  busiestDay: { date: string; count: number } | null;
+  monthly: GitHubMonthlyBucket[];
+  mostActiveRepo: { name: string; url: string; commits: number } | null;
+  /** Only available from the GraphQL calendar */
+  breakdown: {
+    commits: number;
+    pullRequests: number;
+    issues: number;
+    reviews: number;
+  } | null;
+}
+
+export interface GitHubLiveSnapshot {
+  username: string;
+  profileUrl: string;
+  stats: GitHubStats;
+  calendar: GitHubCalendar;
   topLanguages: {
     name: string;
     count: number;
     percentage: number;
     color: string;
   }[];
+  topRepos: GitHubRepoCard[];
   recentCommits: GitHubCommitItem[];
-  activityWeeks: number[][];
   fetchedAt: string;
+  /** true when the live API could not be reached and the committed real snapshot is shown */
   isFallback: boolean;
 }

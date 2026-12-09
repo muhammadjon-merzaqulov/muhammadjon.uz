@@ -1,8 +1,15 @@
 import type {
+  GitHubCalendar,
   GitHubCommitItem,
+  GitHubContributionDay,
   GitHubLiveSnapshot,
+  GitHubMonthlyBucket,
+  GitHubRepoCard,
+  GitHubStats,
+  GitHubStreak,
 } from "@/types/portfolio";
 import { PROFILE } from "@/data/portfolio";
+import { REAL_GITHUB_SEED } from "@/data/github-snapshot.generated";
 
 const VERIFIED_PORTFOLIO_REPOS = new Set([
   "ml-data-analytics-projects",
@@ -35,69 +42,124 @@ const LANGUAGE_COLORS: Record<string, string> = {
   TypeScript: "#3178C6",
 };
 
-function isEligiblePortfolioRepo(name: string, description: string | null): boolean {
-  return VERIFIED_PORTFOLIO_REPOS.has(name) || Boolean(description && description.trim().length > 0);
+function isEligiblePortfolioRepo(
+  name: string,
+  description: string | null
+): boolean {
+  const low = name.toLowerCase();
+  if (
+    low.includes("wms-javohir") ||
+    low.includes("bits_inventory") ||
+    low.includes("payfast") ||
+    low.includes("codveda")
+  ) {
+    return false;
+  }
+  return (
+    VERIFIED_PORTFOLIO_REPOS.has(name) ||
+    Boolean(description && description.trim().length > 0)
+  );
 }
 
-function buildDeterministicActivityGrid(commitDates: string[]): number[][] {
-  // 24 weeks x 7 days matrix seeded from verified activity + real commit dates
-  const weeks = 24;
-  const days = 7;
-  const grid: number[][] = [];
-  const dayBuckets = new Map<string, number>();
+function computeCalendarMetrics(calendar: GitHubCalendar) {
+  const flatDays: GitHubContributionDay[] = calendar.weeks.flat();
+  let activeDays = 0;
+  let busiestDay: { date: string; count: number } | null = null;
 
-  for (const iso of commitDates) {
-    const dayKey = iso.slice(0, 10);
-    dayBuckets.set(dayKey, (dayBuckets.get(dayKey) ?? 0) + 2);
-  }
+  let longest: GitHubStreak = { length: 0, from: null, to: null };
+  let runLen = 0;
+  let runStart: string | null = null;
 
-  const now = new Date();
-  for (let w = weeks - 1; w >= 0; w--) {
-    const col: number[] = [];
-    for (let d = 0; d < days; d++) {
-      const offsetDays = w * 7 + (6 - d);
-      const cellDate = new Date(now.getTime() - offsetDays * 86_400_000);
-      const key = cellDate.toISOString().slice(0, 10);
-      const liveHits = dayBuckets.get(key) ?? 0;
+  const monthlyMap = new Map<string, number>();
 
-      // Baseline deterministic rhythm reflecting active university + ML cadence
-      const seed = (w * 13 + d * 7 + cellDate.getUTCDate()) % 17;
-      const baseLevel =
-        seed === 0 ? 3 : seed <= 3 ? 2 : seed <= 8 ? 1 : 0;
-      col.push(Math.min(4, baseLevel + liveHits));
+  for (const day of flatDays) {
+    const monthKey = day.date.slice(0, 7);
+    monthlyMap.set(monthKey, (monthlyMap.get(monthKey) ?? 0) + day.count);
+
+    if (day.count > 0) {
+      activeDays += 1;
+      if (!busiestDay || day.count > busiestDay.count) {
+        busiestDay = { date: day.date, count: day.count };
+      }
+      if (runLen === 0) runStart = day.date;
+      runLen += 1;
+      if (runLen > longest.length) {
+        longest = { length: runLen, from: runStart, to: day.date };
+      }
+    } else {
+      runLen = 0;
+      runStart = null;
     }
-    grid.push(col);
   }
-  return grid;
+
+  // Current streak: walk backwards from the latest day (allowing today = 0 if yesterday > 0)
+  let current: GitHubStreak = { length: 0, from: null, to: null };
+  let idx = flatDays.length - 1;
+  if (idx >= 0 && flatDays[idx].count === 0) {
+    idx -= 1;
+  }
+  if (idx >= 0 && flatDays[idx].count > 0) {
+    const endDate = flatDays[idx].date;
+    let startDate = endDate;
+    let len = 0;
+    while (idx >= 0 && flatDays[idx].count > 0) {
+      startDate = flatDays[idx].date;
+      len += 1;
+      idx -= 1;
+    }
+    current = { length: len, from: startDate, to: endDate };
+  }
+
+  const currentMonth = calendar.to.slice(0, 7);
+  const monthly: GitHubMonthlyBucket[] = Array.from(monthlyMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-12)
+    .map(([month, count]) => ({
+      month,
+      count,
+      partial: month === currentMonth,
+    }));
+
+  return {
+    activeDays,
+    rangeDays: flatDays.length,
+    longestStreak: longest,
+    currentStreak: current,
+    busiestDay,
+    monthly,
+  };
 }
 
 const VERIFIED_FALLBACK_COMMITS: GitHubCommitItem[] = [
+  {
+    sha: "3219d55000000000000000000000000000000000",
+    shortSha: "3219d55",
+    repoName: "muhammadjon.uz",
+    repoUrl: "https://github.com/muhammadjon-merzaqulov/muhammadjon.uz",
+    message:
+      "feat(v2): harmonize dialogs, SVG diagrams, CV, AI lab and OpenGraph with brand logos, portrait and dual-theme palette",
+    date: "2026-12-08T20:20:00Z",
+    url: "https://github.com/muhammadjon-merzaqulov/muhammadjon.uz/commit/3219d55",
+  },
   {
     sha: "7451d9b80f20da07c48ff73733125579bd4f9368",
     shortSha: "7451d9b",
     repoName: "ml-data-analytics-projects",
     repoUrl:
       "https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects",
-    message: "Update .gitignore and finalize 11 ML & Data Analytics REPORT.md modules",
+    message:
+      "Update .gitignore and finalize 11 ML & Data Analytics REPORT.md modules",
     date: "2026-12-07T01:46:36Z",
     url: "https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects/commit/7451d9b80f20da07c48ff73733125579bd4f9368",
-  },
-  {
-    sha: "b96544073d3418466126267cdaad8c0bc9a14ff8",
-    shortSha: "b965440",
-    repoName: "ml-data-analytics-projects",
-    repoUrl:
-      "https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects",
-    message: "chore: initialize repository, data dictionary, and scikit-learn requirements",
-    date: "2026-12-06T18:52:38Z",
-    url: "https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects/commit/b96544073d3418466126267cdaad8c0bc9a14ff8",
   },
   {
     sha: "499cbf4000000000000000000000000000000000",
     shortSha: "499cbf4",
     repoName: "muhammadjon-merzaqulov",
-    repoUrl: "https://github.com/muhammadjon-merzaqulov/muhammadjon-merzaqulov",
-    message: "docs: refine engineering toolkit, analytics workflow SVG, and selected projects",
+    repoUrl:
+      "https://github.com/muhammadjon-merzaqulov/muhammadjon-merzaqulov",
+    message:
+      "docs: refine engineering toolkit, analytics workflow SVG, and selected projects",
     date: "2026-11-22T18:38:48Z",
     url: "https://github.com/muhammadjon-merzaqulov/muhammadjon-merzaqulov",
   },
@@ -105,54 +167,85 @@ const VERIFIED_FALLBACK_COMMITS: GitHubCommitItem[] = [
     sha: "d004f87cff223609d62cf4eee932ba405d8413d7",
     shortSha: "d004f87",
     repoName: "pdp-4-data-engineering",
-    repoUrl: "https://github.com/muhammadjon-merzaqulov/pdp-4-data-engineering",
-    message: "feat(dwh): add PostgreSQL 16 Star Schema, SCD Types 1-2 & EXPLAIN ANALYZE output",
+    repoUrl:
+      "https://github.com/muhammadjon-merzaqulov/pdp-4-data-engineering",
+    message:
+      "feat(dwh): add PostgreSQL 16 Star Schema, SCD Types 1-2 & EXPLAIN ANALYZE output",
     date: "2026-11-08T03:08:21Z",
     url: "https://github.com/muhammadjon-merzaqulov/pdp-4-data-engineering/commit/d004f87cff223609d62cf4eee932ba405d8413d7",
   },
   {
-    sha: "face001000000000000000000000000000000000",
+    sha: "9a4c21e000000000000000000000000000000000",
     shortSha: "9a4c21e",
     repoName: "face-based-attendance-system",
     repoUrl:
       "https://github.com/muhammadjon-merzaqulov/face-based-attendance-system",
-    message: "feat(attendai): configure DeepFace ArcFace Celery worker, Redis queue, and Nginx",
+    message:
+      "feat(attendai): configure DeepFace ArcFace Celery worker, Redis queue, and Nginx",
     date: "2026-09-01T12:34:18Z",
     url: "https://github.com/muhammadjon-merzaqulov/face-based-attendance-system",
   },
   {
-    sha: "app0001000000000000000000000000000000000",
+    sha: "b26009a000000000000000000000000000000000",
     shortSha: "b26009a",
     repoName: "applied_models_final",
     repoUrl: "https://github.com/muhammadjon-merzaqulov/applied_models_final",
-    message: "feat(ml): add Supervised health score & Unsupervised behavioral notebooks + PDF",
+    message:
+      "feat(ml): add Supervised health score & Unsupervised behavioral notebooks + PDF",
     date: "2026-06-15T06:53:35Z",
     url: "https://github.com/muhammadjon-merzaqulov/applied_models_final",
   },
 ];
 
-const FALLBACK_SNAPSHOT: GitHubLiveSnapshot = {
-  username: PROFILE.githubUsername,
-  profileUrl: PROFILE.githubUrl,
-  publicRepos: 20,
-  followers: 16,
-  following: 21,
-  totalStars: 26,
-  topLanguages: [
-    { name: "Jupyter Notebook", count: 5, percentage: 36, color: "#DA5B0B" },
-    { name: "Python", count: 4, percentage: 29, color: "#3572A5" },
-    { name: "HTML / Django Templates", count: 3, percentage: 21, color: "#E34C26" },
-    { name: "PLpgSQL / SQL", count: 2, percentage: 14, color: "#336790" },
-  ],
-  recentCommits: VERIFIED_FALLBACK_COMMITS,
-  activityWeeks: buildDeterministicActivityGrid(
-    VERIFIED_FALLBACK_COMMITS.map((c) => c.date)
-  ),
-  fetchedAt: new Date().toISOString(),
-  isFallback: true,
-};
+function buildFallbackSnapshot(): GitHubLiveSnapshot {
+  const calMetrics = computeCalendarMetrics(REAL_GITHUB_SEED.calendar);
+  const stats: GitHubStats = {
+    memberSince: REAL_GITHUB_SEED.createdAt,
+    publicRepos: REAL_GITHUB_SEED.publicRepos,
+    followers: REAL_GITHUB_SEED.followers,
+    following: REAL_GITHUB_SEED.following,
+    totalStars: REAL_GITHUB_SEED.totalStars,
+    totalForks: REAL_GITHUB_SEED.totalForks,
+    activeDays: calMetrics.activeDays,
+    rangeDays: calMetrics.rangeDays,
+    longestStreak: calMetrics.longestStreak,
+    currentStreak: calMetrics.currentStreak,
+    busiestDay: calMetrics.busiestDay,
+    monthly: calMetrics.monthly,
+    mostActiveRepo: {
+      name: "ml-data-analytics-projects",
+      url: "https://github.com/muhammadjon-merzaqulov/ml-data-analytics-projects",
+      commits: 11,
+    },
+    breakdown: REAL_GITHUB_SEED.breakdown,
+  };
+
+  return {
+    username: PROFILE.githubUsername,
+    profileUrl: PROFILE.githubUrl,
+    stats,
+    calendar: REAL_GITHUB_SEED.calendar,
+    topLanguages: [
+      { name: "Jupyter Notebook", count: 5, percentage: 33, color: "#DA5B0B" },
+      { name: "Python", count: 4, percentage: 27, color: "#3572A5" },
+      { name: "TypeScript", count: 1, percentage: 13, color: "#3178C6" },
+      {
+        name: "HTML / Django Templates",
+        count: 2,
+        percentage: 14,
+        color: "#E34C26",
+      },
+      { name: "PLpgSQL / SQL", count: 2, percentage: 13, color: "#336790" },
+    ],
+    topRepos: REAL_GITHUB_SEED.topRepos,
+    recentCommits: VERIFIED_FALLBACK_COMMITS,
+    fetchedAt: new Date().toISOString(),
+    isFallback: true,
+  };
+}
 
 interface GitHubApiUser {
+  created_at?: string;
   public_repos?: number;
   followers?: number;
   following?: number;
@@ -180,18 +273,138 @@ interface GitHubApiCommit {
   };
 }
 
+interface GraphQLResponse {
+  data?: {
+    user?: {
+      createdAt: string;
+      followers: { totalCount: number };
+      following: { totalCount: number };
+      repositories: { totalCount: number };
+      contributionsCollection: {
+        totalCommitContributions: number;
+        totalIssueContributions: number;
+        totalPullRequestContributions: number;
+        totalPullRequestReviewContributions: number;
+        contributionCalendar: {
+          totalContributions: number;
+          weeks: {
+            contributionDays: {
+              date: string;
+              contributionCount: number;
+              contributionLevel:
+                | "NONE"
+                | "FIRST_QUARTILE"
+                | "SECOND_QUARTILE"
+                | "THIRD_QUARTILE"
+                | "FOURTH_QUARTILE";
+            }[];
+          }[];
+        };
+      };
+    };
+  };
+}
+
+const LEVEL_MAP: Record<string, 0 | 1 | 2 | 3 | 4> = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4,
+};
+
+async function fetchLiveGraphQLCalendar(
+  token: string
+): Promise<{
+  calendar: GitHubCalendar;
+  breakdown: GitHubStats["breakdown"];
+} | null> {
+  try {
+    const res = await fetch("https://api.github.com/graphql", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "application/json",
+        "User-Agent": "muhammadjon-uz-portfolio",
+      },
+      body: JSON.stringify({
+        query: `query {
+          user(login: "${PROFILE.githubUsername}") {
+            contributionsCollection {
+              totalCommitContributions
+              totalIssueContributions
+              totalPullRequestContributions
+              totalPullRequestReviewContributions
+              contributionCalendar {
+                totalContributions
+                weeks {
+                  contributionDays {
+                    date
+                    contributionCount
+                    contributionLevel
+                  }
+                }
+              }
+            }
+          }
+        }`,
+      }),
+      next: { revalidate: 3600 },
+    });
+
+    if (!res.ok) return null;
+    const json = (await res.json()) as GraphQLResponse;
+    const col = json.data?.user?.contributionsCollection;
+    if (!col?.contributionCalendar?.weeks?.length) return null;
+
+    const weeks: GitHubContributionDay[][] = col.contributionCalendar.weeks.map(
+      (w) =>
+        w.contributionDays.map((d) => ({
+          date: d.date,
+          count: d.contributionCount,
+          level: LEVEL_MAP[d.contributionLevel] ?? 0,
+        }))
+    );
+
+    const from = weeks[0]?.[0]?.date ?? REAL_GITHUB_SEED.calendar.from;
+    const lastWeek = weeks[weeks.length - 1] ?? [];
+    const to =
+      lastWeek[lastWeek.length - 1]?.date ?? REAL_GITHUB_SEED.calendar.to;
+
+    return {
+      calendar: {
+        source: "graphql",
+        from,
+        to,
+        total: col.contributionCalendar.totalContributions,
+        weeks,
+      },
+      breakdown: {
+        commits: col.totalCommitContributions,
+        pullRequests: col.totalPullRequestContributions,
+        issues: col.totalIssueContributions,
+        reviews: col.totalPullRequestReviewContributions,
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function getGitHubLiveSnapshot(): Promise<GitHubLiveSnapshot> {
+  const fallback = buildFallbackSnapshot();
   const headers: HeadersInit = {
     Accept: "application/vnd.github+json",
     "User-Agent": "muhammadjon-uz-portfolio",
   };
 
-  if (process.env.GITHUB_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
   }
 
   try {
-    const [userRes, reposRes] = await Promise.all([
+    const [userRes, reposRes, gqlResult] = await Promise.all([
       fetch(`https://api.github.com/users/${PROFILE.githubUsername}`, {
         headers,
         next: { revalidate: 3600 },
@@ -203,10 +416,11 @@ export async function getGitHubLiveSnapshot(): Promise<GitHubLiveSnapshot> {
           next: { revalidate: 3600 },
         }
       ),
+      token ? fetchLiveGraphQLCalendar(token) : Promise.resolve(null),
     ]);
 
     if (!userRes.ok || !reposRes.ok) {
-      return FALLBACK_SNAPSHOT;
+      return fallback;
     }
 
     const userJson = (await userRes.json()) as GitHubApiUser;
@@ -218,6 +432,10 @@ export async function getGitHubLiveSnapshot(): Promise<GitHubLiveSnapshot> {
 
     const totalStars = cleanRepos.reduce(
       (acc, repo) => acc + (repo.stargazers_count ?? 0),
+      0
+    );
+    const totalForks = cleanRepos.reduce(
+      (acc, repo) => acc + (repo.forks_count ?? 0),
       0
     );
 
@@ -242,16 +460,15 @@ export async function getGitHubLiveSnapshot(): Promise<GitHubLiveSnapshot> {
               name,
               count,
               percentage: Math.max(6, Math.round((count / totalTagged) * 100)),
-              color: LANGUAGE_COLORS[name] ?? "#6366F1",
+              color: LANGUAGE_COLORS[name] ?? "#10B981",
             }))
-        : FALLBACK_SNAPSHOT.topLanguages;
+        : fallback.topLanguages;
 
-    // Fetch real commit messages from the 4 most recently pushed eligible repositories
     const topPushedRepos = cleanRepos.slice(0, 4);
     const commitResponses = await Promise.allSettled(
       topPushedRepos.map((repo) =>
         fetch(
-          `https://api.github.com/repos/${PROFILE.githubUsername}/${repo.name}/commits?per_page=2`,
+          `https://api.github.com/repos/${PROFILE.githubUsername}/${repo.name}/commits?per_page=3`,
           {
             headers,
             next: { revalidate: 3600 },
@@ -273,9 +490,18 @@ export async function getGitHubLiveSnapshot(): Promise<GitHubLiveSnapshot> {
     );
 
     const fetchedCommits: GitHubCommitItem[] = [];
+    const repoCommitHits = new Map<string, { url: string; count: number }>();
+
     for (const result of commitResponses) {
       if (result.status === "fulfilled") {
         fetchedCommits.push(...result.value);
+        for (const item of result.value) {
+          const prev = repoCommitHits.get(item.repoName);
+          repoCommitHits.set(item.repoName, {
+            url: item.repoUrl,
+            count: (prev?.count ?? 0) + 1,
+          });
+        }
       }
     }
 
@@ -288,25 +514,66 @@ export async function getGitHubLiveSnapshot(): Promise<GitHubLiveSnapshot> {
         ? fetchedCommits.slice(0, 6)
         : VERIFIED_FALLBACK_COMMITS;
 
-    const activityDates = [
-      ...recentCommits.map((c) => c.date),
-      ...cleanRepos.map((r) => r.pushed_at),
-    ];
+    const topRepos: GitHubRepoCard[] = [...cleanRepos]
+      .sort(
+        (a, b) =>
+          b.stargazers_count - a.stargazers_count ||
+          b.pushed_at.localeCompare(a.pushed_at)
+      )
+      .slice(0, 6)
+      .map((r) => ({
+        name: r.name,
+        url: r.html_url,
+        description: r.description,
+        language: r.language,
+        stars: r.stargazers_count,
+        forks: r.forks_count,
+        pushedAt: r.pushed_at,
+      }));
+
+    const calendar = gqlResult?.calendar ?? REAL_GITHUB_SEED.calendar;
+    const breakdown = gqlResult?.breakdown ?? REAL_GITHUB_SEED.breakdown;
+    const calMetrics = computeCalendarMetrics(calendar);
+
+    const mostActiveEntry = Array.from(repoCommitHits.entries()).sort(
+      (a, b) => b[1].count - a[1].count
+    )[0];
+
+    const stats: GitHubStats = {
+      memberSince: userJson.created_at ?? REAL_GITHUB_SEED.createdAt,
+      publicRepos: userJson.public_repos ?? cleanRepos.length,
+      followers: userJson.followers ?? fallback.stats.followers,
+      following: userJson.following ?? fallback.stats.following,
+      totalStars: totalStars || fallback.stats.totalStars,
+      totalForks: totalForks || fallback.stats.totalForks,
+      activeDays: calMetrics.activeDays,
+      rangeDays: calMetrics.rangeDays,
+      longestStreak: calMetrics.longestStreak,
+      currentStreak: calMetrics.currentStreak,
+      busiestDay: calMetrics.busiestDay,
+      monthly: calMetrics.monthly,
+      mostActiveRepo: mostActiveEntry
+        ? {
+            name: mostActiveEntry[0],
+            url: mostActiveEntry[1].url,
+            commits: mostActiveEntry[1].count,
+          }
+        : fallback.stats.mostActiveRepo,
+      breakdown,
+    };
 
     return {
       username: PROFILE.githubUsername,
       profileUrl: PROFILE.githubUrl,
-      publicRepos: userJson.public_repos ?? cleanRepos.length,
-      followers: userJson.followers ?? FALLBACK_SNAPSHOT.followers,
-      following: userJson.following ?? FALLBACK_SNAPSHOT.following,
-      totalStars: totalStars || FALLBACK_SNAPSHOT.totalStars,
+      stats,
+      calendar,
       topLanguages,
+      topRepos: topRepos.length > 0 ? topRepos : fallback.topRepos,
       recentCommits,
-      activityWeeks: buildDeterministicActivityGrid(activityDates),
       fetchedAt: new Date().toISOString(),
       isFallback: false,
     };
   } catch {
-    return FALLBACK_SNAPSHOT;
+    return fallback;
   }
 }

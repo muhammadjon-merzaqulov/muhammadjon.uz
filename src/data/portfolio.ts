@@ -113,6 +113,43 @@ export const TIMELINE: TimelineEntry[] = [
     tags: ["Django", "PostgreSQL", "Docker", "Python ETL", "Nginx / SSL / DNS", "2FA"],
   },
   {
+    id: "pdp-bsc",
+    kind: "education",
+    current: true,
+    role: {
+      en: "B.Sc. in Technology (Data Analytics)",
+      uz: "B.Sc. in Technology (Data Analytics bakalavriati)",
+      ru: "Бакалавриат B.Sc. in Technology (Data Analytics)",
+    },
+    organization: {
+      en: "PDP University",
+      uz: "PDP University",
+      ru: "PDP University",
+    },
+    location: {
+      en: "Tashkent, Uzbekistan",
+      uz: "Toshkent, O'zbekiston",
+      ru: "Ташкент, Узбекистан",
+    },
+    period: {
+      en: "09/2023 – Expected 06/2027",
+      uz: "09/2023 – Kutilmoqda 06/2027",
+      ru: "09/2023 – Ожидается 06/2027",
+    },
+    bullets: {
+      en: [
+        "Core degree specialization in Data Analytics, Data Warehousing (PostgreSQL Star Schema & SCD), Econometric & Statistical Modeling, Software Engineering, and Business Intelligence.",
+      ],
+      uz: [
+        "Ma'lumotlar tahlili, Data Warehousing (PostgreSQL Star Schema, SCD), Statistik modellashtirish, Dasturiy injiniring va Business Intelligence yo'nalishida bakalavriat ta'limi.",
+      ],
+      ru: [
+        "Профильный бакалавриат по аналитике данных, проектированию хранилищ (PostgreSQL Star Schema, SCD), статистическому моделированию и разработке ПО.",
+      ],
+    },
+    tags: ["Data Analytics", "Data Engineering", "SQL & PostgreSQL", "Statistics"],
+  },
+  {
     id: "nazarbayev-exchange",
     kind: "education",
     role: {
@@ -194,6 +231,54 @@ export const TIMELINE: TimelineEntry[] = [
     tags: ["Python Dash", "Power BI", "DAX", "Power Query", "Excel Automation"],
   },
   {
+    id: "qwasar-ds",
+    kind: "education",
+    role: {
+      en: "Data Science | Data Analyst",
+      uz: "Data Science | Data Analyst",
+      ru: "Data Science | Аналитик данных",
+    },
+    organization: {
+      en: "Qwasar Silicon Valley",
+      uz: "Qwasar Silicon Valley",
+      ru: "Qwasar Silicon Valley",
+    },
+    location: {
+      en: "Silicon Valley, CA (Remote)",
+      uz: "Silicon Valley, CA (Onlayn)",
+      ru: "Кремниевая долина, США (Удалённо)",
+    },
+    period: {
+      en: "01/2022 – 04/2022",
+      uz: "01/2022 – 04/2022",
+      ru: "01/2022 – 04/2022",
+    },
+    bullets: {
+      en: [
+        "Completed project-based Data Science & Data Analysis curriculum covering Python, Pandas, NumPy, Matplotlib exploratory visualization, SQL querying, and statistical modeling.",
+      ],
+      uz: [
+        "Python, Pandas, NumPy, Matplotlib vizual tahlili, SQL so'rovlari va statistik modellashtirish bo'yicha loyihaga asoslangan Data Science va Data Analytics dasturini tamomladim.",
+      ],
+      ru: [
+        "Завершил практическую программу по Data Science и аналитике данных: Python, Pandas, NumPy, визуализация в Matplotlib, SQL и статистическое моделирование.",
+      ],
+    },
+    tags: [
+      "Data Science",
+      "Matplotlib",
+      "Python",
+      "Pandas",
+      "NumPy",
+      "SQL",
+      "EDA",
+      "Data Visualization",
+      "Machine Learning",
+      "Statistics",
+      "Git",
+    ],
+  },
+  {
     id: "mohirdev-ds",
     kind: "education",
     role: {
@@ -267,43 +352,6 @@ export const TIMELINE: TimelineEntry[] = [
       ],
     },
     tags: ["KPI Analytics", "Conversion Funnels", "Advanced Excel", "Reporting"],
-  },
-  {
-    id: "pdp-bsc",
-    kind: "education",
-    current: true,
-    role: {
-      en: "B.Sc. in Technology (Data Analytics)",
-      uz: "B.Sc. in Technology (Data Analytics bakalavriati)",
-      ru: "Бакалавриат B.Sc. in Technology (Data Analytics)",
-    },
-    organization: {
-      en: "PDP University",
-      uz: "PDP University",
-      ru: "PDP University",
-    },
-    location: {
-      en: "Tashkent, Uzbekistan",
-      uz: "Toshkent, O'zbekiston",
-      ru: "Ташкент, Узбекистан",
-    },
-    period: {
-      en: "09/2023 – Expected 06/2027",
-      uz: "09/2023 – Kutilmoqda 06/2027",
-      ru: "09/2023 – Ожидается 06/2027",
-    },
-    bullets: {
-      en: [
-        "Core degree specialization in Data Analytics, Data Warehousing (PostgreSQL Star Schema & SCD), Econometric & Statistical Modeling, Software Engineering, and Business Intelligence.",
-      ],
-      uz: [
-        "Ma'lumotlar tahlili, Data Warehousing (PostgreSQL Star Schema, SCD), Statistik modellashtirish, Dasturiy injiniring va Business Intelligence yo'nalishida bakalavriat ta'limi.",
-      ],
-      ru: [
-        "Профильный бакалавриат по аналитике данных, проектированию хранилищ (PostgreSQL Star Schema, SCD), статистическому моделированию и разработке ПО.",
-      ],
-    },
-    tags: ["Data Analytics", "Data Engineering", "SQL & PostgreSQL", "Statistics"],
   },
 ];
 
