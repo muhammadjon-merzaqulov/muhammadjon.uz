@@ -377,7 +377,11 @@ dialog[open]::backdrop {
 @media print {
   @page {
     size: A4 portrait;
-    margin: 10mm 12mm;
+    margin: 16mm 12mm 12mm 12mm;
+  }
+
+  @page :first {
+    margin-top: 10mm;
   }
 
   html,
@@ -408,6 +412,23 @@ dialog[open]::backdrop {
     width: 100% !important;
     background: #ffffff !important;
     color: #111827 !important;
+  }
+
+  .cv-navy-heading {
+    color: #1e3a5f !important;
+    border-color: #1e3a5f !important;
+  }
+
+  .cv-body-ink {
+    color: #1f2937 !important;
+  }
+
+  .cv-muted-ink {
+    color: #374151 !important;
+  }
+
+  .cv-link-ink {
+    color: #1d4ed8 !important;
   }
 
   .cv-avoid-break {

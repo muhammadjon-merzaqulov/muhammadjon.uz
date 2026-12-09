@@ -251,12 +251,12 @@ export function CvDocument({
       </div>
 
       <main className="mx-auto mt-5 max-w-[210mm] px-4 print:mt-0 print:max-w-none print:px-0">
-        {/* Crisp White A4 CV Sheet (Always white in Dark Mode, Light Mode, and Print) */}
-        <article className="cv-print-sheet rounded-2xl border border-slate-200 bg-white p-7 text-[#111827] shadow-xl sm:p-10 print:rounded-none print:border-none print:p-0 print:shadow-none">
-          {/* Header with Large Square Portrait + Navy Divider */}
+        {/* Adaptive Light/Dark on Screen; Always Pure White A4 on Print */}
+        <article className="cv-print-sheet bento-card rounded-2xl p-7 text-[var(--text-primary)] sm:p-10 print:rounded-none print:border-none print:bg-white print:p-0 print:text-[#111827] print:shadow-none">
+          {/* Header with Large Square Portrait + Divider */}
           <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6 print:flex-row print:items-center print:gap-5">
             {avatarUrl ? (
-              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-slate-200 shadow-xs sm:h-32 sm:w-32 print:h-[29mm] print:w-[29mm]">
+              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl border border-[var(--border-strong)] shadow-xs sm:h-32 sm:w-32 print:h-[29mm] print:w-[29mm] print:border-slate-200">
                 <Image
                   src={avatarUrl}
                   alt={PROFILE.fullName}
@@ -267,80 +267,90 @@ export function CvDocument({
                 />
               </div>
             ) : (
-              <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
+              <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] print:border-slate-200 print:bg-slate-50">
                 <BrandLogo size={48} withFrame={false} />
               </div>
             )}
 
             <div className="min-w-0 flex-1">
-              <h1 className="text-2xl font-extrabold tracking-tight text-[#1E3A5F] sm:text-3xl print:text-[20pt]">
+              <h1 className="cv-navy-heading text-2xl font-extrabold tracking-tight text-accent-sapphire sm:text-3xl print:text-[20pt]">
                 {PROFILE.fullName}
               </h1>
-              <div className="mt-1.5 border-b-[1.5px] border-[#1E3A5F]" />
+              <div className="cv-navy-heading mt-1.5 border-b-[1.5px] border-[var(--accent-sapphire)]" />
 
-              <div className="mt-2 space-y-0.5 text-xs leading-relaxed text-[#1F2937] print:text-[8.8pt] print:leading-[1.35]">
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold">
+              <div className="cv-body-ink mt-2 space-y-0.5 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.8pt] print:leading-[1.35]">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-semibold text-[var(--text-primary)] print:text-[#111827]">
                   <span>Tashkent</span>
-                  <span className="text-slate-400">|</span>
+                  <span className="text-[var(--text-muted)] print:text-slate-400">|</span>
                   <a
                     href={`mailto:${PROFILE.primaryEmail}`}
-                    className="hover:text-[#1E3A5F] hover:underline"
+                    className="hover:text-accent-sapphire hover:underline"
                   >
                     {PROFILE.primaryEmail}
                   </a>
-                  <span className="text-slate-400">|</span>
+                  <span className="text-[var(--text-muted)] print:text-slate-400">|</span>
                   <a
                     href={`mailto:${PROFILE.secondaryEmail}`}
-                    className="hover:text-[#1E3A5F] hover:underline"
+                    className="hover:text-accent-sapphire hover:underline"
                   >
                     {PROFILE.secondaryEmail}
                   </a>
                 </div>
 
                 <div>
-                  <span className="font-bold">LinkedIn:</span>{" "}
+                  <span className="font-bold text-[var(--text-primary)] print:text-[#111827]">
+                    LinkedIn:
+                  </span>{" "}
                   <a
                     href={PROFILE.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#1D4ED8] hover:underline print:text-[#1F2937]"
+                    className="cv-link-ink text-accent-sapphire hover:underline"
                   >
                     linkedin.com/in/muhammadjon-merzaqulov
                   </a>
                 </div>
 
                 <div>
-                  <span className="font-bold">GitHub:</span>{" "}
+                  <span className="font-bold text-[var(--text-primary)] print:text-[#111827]">
+                    GitHub:
+                  </span>{" "}
                   <a
                     href={PROFILE.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#1D4ED8] hover:underline print:text-[#1F2937]"
+                    className="cv-link-ink text-accent-sapphire hover:underline"
                   >
                     github.com/muhammadjon-merzaqulov
                   </a>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span className="font-bold">{tr(CV_COPY.nationalityLine)}</span>
-                  <span className="text-slate-400">|</span>
+                  <span className="font-bold text-[var(--text-primary)] print:text-[#111827]">
+                    {tr(CV_COPY.nationalityLine)}
+                  </span>
+                  <span className="text-[var(--text-muted)] print:text-slate-400">|</span>
                   <span>
-                    <strong className="font-bold">Telegram:</strong>{" "}
+                    <strong className="font-bold text-[var(--text-primary)] print:text-[#111827]">
+                      Telegram:
+                    </strong>{" "}
                     <a
                       href={PROFILE.telegramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1D4ED8] hover:underline print:text-[#1F2937]"
+                      className="cv-link-ink text-accent-sapphire hover:underline"
                     >
                       t.me/merzaqulov1
                     </a>
                   </span>
-                  <span className="text-slate-400">|</span>
+                  <span className="text-[var(--text-muted)] print:text-slate-400">|</span>
                   <span>
-                    <strong className="font-bold">Web:</strong>{" "}
+                    <strong className="font-bold text-[var(--text-primary)] print:text-[#111827]">
+                      Web:
+                    </strong>{" "}
                     <a
                       href={PROFILE.siteUrl}
-                      className="text-[#1D4ED8] hover:underline print:text-[#1F2937]"
+                      className="cv-link-ink text-accent-sapphire hover:underline"
                     >
                       muhammadjon.uz
                     </a>
@@ -352,31 +362,33 @@ export function CvDocument({
 
           {/* ABOUT ME */}
           <section className="cv-avoid-break mt-5 print:mt-3.5">
-            <h2 className="border-b-[1.5px] border-[#1E3A5F] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#1E3A5F] print:text-[10pt]">
+            <h2 className="cv-navy-heading border-b-[1.5px] border-[var(--accent-sapphire)] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-sapphire print:text-[10pt]">
               {tr(CV_COPY.aboutTitle)}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#1F2937] print:text-[8.8pt] print:leading-[1.35]">
+            <p className="cv-body-ink mt-2 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.8pt] print:leading-[1.35]">
               {tr(CV_COPY.aboutBody)}
             </p>
           </section>
 
           {/* WORK EXPERIENCE */}
           <section className="mt-5 print:mt-3.5">
-            <h2 className="border-b-[1.5px] border-[#1E3A5F] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#1E3A5F] print:text-[10pt]">
+            <h2 className="cv-navy-heading border-b-[1.5px] border-[var(--accent-sapphire)] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-sapphire print:text-[10pt]">
               {tr(CV_COPY.workTitle)}
             </h2>
             <div className="mt-2.5 space-y-3 print:space-y-2">
               {workItems.map((job) => (
                 <div key={job.id} className="cv-avoid-break">
-                  <div className="text-xs font-bold text-[#111827] print:text-[9.2pt]">
+                  <div className="text-xs font-bold text-[var(--text-primary)] print:text-[9.2pt] print:text-[#111827]">
                     <span className="uppercase">{pick(job.role)}</span>{" "}
-                    <span className="font-normal text-slate-400">|</span>{" "}
+                    <span className="font-normal text-[var(--text-muted)] print:text-slate-400">
+                      |
+                    </span>{" "}
                     <span className="font-bold">{pick(job.organization)}</span>
                   </div>
-                  <div className="text-[11.5px] italic text-[#374151] print:text-[8.6pt]">
+                  <div className="cv-muted-ink text-[11.5px] italic text-[var(--text-muted)] print:text-[8.6pt]">
                     {pick(job.period)} | {pick(job.location)}
                   </div>
-                  <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-[#1F2937] print:text-[8.6pt] print:leading-[1.32]">
+                  <ul className="cv-body-ink mt-1 list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.6pt] print:leading-[1.32]">
                     {job.bullets[locale].map((b) => (
                       <li key={b}>{b}</li>
                     ))}
@@ -388,21 +400,23 @@ export function CvDocument({
 
           {/* EDUCATION & TRAINING */}
           <section className="mt-5 print:mt-3.5">
-            <h2 className="border-b-[1.5px] border-[#1E3A5F] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#1E3A5F] print:text-[10pt]">
+            <h2 className="cv-navy-heading border-b-[1.5px] border-[var(--accent-sapphire)] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-sapphire print:text-[10pt]">
               {tr(CV_COPY.eduTitle)}
             </h2>
             <div className="mt-2.5 space-y-2.5 print:space-y-1.5">
               {eduItems.map((edu) => (
                 <div key={edu.id} className="cv-avoid-break">
-                  <div className="text-xs font-bold text-[#111827] print:text-[9.1pt]">
+                  <div className="text-xs font-bold text-[var(--text-primary)] print:text-[9.1pt] print:text-[#111827]">
                     {pick(edu.role)}{" "}
-                    <span className="font-normal text-slate-400">|</span>{" "}
+                    <span className="font-normal text-[var(--text-muted)] print:text-slate-400">
+                      |
+                    </span>{" "}
                     {pick(edu.organization)}
                   </div>
-                  <div className="text-[11.5px] italic text-[#374151] print:text-[8.5pt]">
+                  <div className="cv-muted-ink text-[11.5px] italic text-[var(--text-muted)] print:text-[8.5pt]">
                     {pick(edu.period)} | {pick(edu.location)}
                   </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#1F2937] print:text-[8.5pt] print:leading-[1.3]">
+                  <p className="cv-body-ink mt-0.5 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.5pt] print:leading-[1.3]">
                     {edu.bullets[locale].join(" · ")}
                   </p>
                 </div>
@@ -412,29 +426,29 @@ export function CvDocument({
 
           {/* PROJECTS & COURSEWORK */}
           <section className="mt-5 print:mt-3.5">
-            <h2 className="border-b-[1.5px] border-[#1E3A5F] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#1E3A5F] print:text-[10pt]">
+            <h2 className="cv-navy-heading border-b-[1.5px] border-[var(--accent-sapphire)] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-sapphire print:text-[10pt]">
               {tr(CV_COPY.projectsTitle)}
             </h2>
             <div className="mt-2.5 space-y-2.5 print:space-y-1.5">
               {CV_PROJECTS.map((proj) => (
                 <div key={proj.id} className="cv-avoid-break">
-                  <h3 className="text-xs font-bold text-[#111827] print:text-[9pt]">
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] print:text-[9pt] print:text-[#111827]">
                     {tr(proj.title)}
                   </h3>
-                  <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-[#1F2937] print:text-[8.5pt] print:leading-[1.3]">
+                  <ul className="cv-body-ink mt-0.5 list-disc space-y-0.5 pl-4 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.5pt] print:leading-[1.3]">
                     {proj.bullets[locale].map((b) => (
                       <li key={b}>{b}</li>
                     ))}
                   </ul>
                   <div className="mt-0.5 pl-4 text-[11.5px] print:text-[8.3pt]">
-                    <span className="font-bold text-[#111827]">
+                    <span className="font-bold text-[var(--text-primary)] print:text-[#111827]">
                       {proj.linkLabel}
                     </span>{" "}
                     <a
                       href={proj.linkUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1D4ED8] underline"
+                      className="cv-link-ink text-accent-sapphire underline"
                     >
                       {proj.linkText}
                     </a>
@@ -446,12 +460,12 @@ export function CvDocument({
 
           {/* SKILLS */}
           <section className="cv-avoid-break mt-5 print:mt-3.5">
-            <h2 className="border-b-[1.5px] border-[#1E3A5F] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#1E3A5F] print:text-[10pt]">
+            <h2 className="cv-navy-heading border-b-[1.5px] border-[var(--accent-sapphire)] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-sapphire print:text-[10pt]">
               {tr(CV_COPY.skillsTitle)}
             </h2>
-            <div className="mt-2 space-y-1 text-xs leading-relaxed text-[#1F2937] print:text-[8.5pt] print:leading-[1.32]">
+            <div className="cv-body-ink mt-2 space-y-1 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.5pt] print:leading-[1.32]">
               <p>
-                <strong className="font-bold text-[#111827]">
+                <strong className="font-bold text-[var(--text-primary)] print:text-[#111827]">
                   {tr(CV_COPY.hardSkillsLabel)}:
                 </strong>{" "}
                 SQL (PostgreSQL, MySQL, MSSQL, SQLite) | Python (Pandas, NumPy,
@@ -463,7 +477,7 @@ export function CvDocument({
                 Forecasting | Django, Celery, Redis, Docker, Azure, Git
               </p>
               <p>
-                <strong className="font-bold text-[#111827]">
+                <strong className="font-bold text-[var(--text-primary)] print:text-[#111827]">
                   {tr(CV_COPY.softSkillsLabel)}:
                 </strong>{" "}
                 Economic Theory &amp; Applied Analysis | Basic Financial
@@ -475,12 +489,12 @@ export function CvDocument({
 
           {/* CERTIFICATIONS & LANGUAGES */}
           <section className="cv-avoid-break mt-5 print:mt-3.5">
-            <h2 className="border-b-[1.5px] border-[#1E3A5F] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-[#1E3A5F] print:text-[10pt]">
+            <h2 className="cv-navy-heading border-b-[1.5px] border-[var(--accent-sapphire)] pb-0.5 text-xs font-extrabold uppercase tracking-wide text-accent-sapphire print:text-[10pt]">
               {tr(CV_COPY.certsLangTitle)}
             </h2>
-            <div className="mt-2 space-y-1 text-xs leading-relaxed text-[#1F2937] print:text-[8.5pt] print:leading-[1.32]">
+            <div className="cv-body-ink mt-2 space-y-1 text-xs leading-relaxed text-[var(--text-secondary)] print:text-[8.5pt] print:leading-[1.32]">
               <p>
-                <strong className="font-bold text-[#111827]">
+                <strong className="font-bold text-[var(--text-primary)] print:text-[#111827]">
                   {tr(CV_COPY.certsLabel)}:
                 </strong>{" "}
                 {CERTIFICATIONS.map(
@@ -488,7 +502,7 @@ export function CvDocument({
                 ).join(" | ")}
               </p>
               <p>
-                <strong className="font-bold text-[#111827]">
+                <strong className="font-bold text-[var(--text-primary)] print:text-[#111827]">
                   {tr(CV_COPY.languagesLabel)}:
                 </strong>{" "}
                 {tr(CV_COPY.languagesLine)}
